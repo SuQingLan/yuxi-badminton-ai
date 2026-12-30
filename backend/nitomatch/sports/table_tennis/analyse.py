@@ -38,7 +38,7 @@ from .table import BALL_R, LENGTH, NET_H, NET_Y, WIDTH, Table, zone
 from .whereabouts import whereabouts
 
 Progress = Callable[[str, float], None]
-VERSION = 5  # of the events cache
+VERSION = 6  # of the events cache
 BOARD_SURE = 0.95  # of who won a point, when the umpire's board says so too
 FORMAT_VERSION = "1.0"  # of match.json: a minor change only adds fields
 SIDES = ("A", "B")
@@ -111,10 +111,14 @@ def _events_key(job: TableTennisSettings) -> dict:
     return {"v": VERSION, "corners": job.corners, "corners_t": job.corners_t, "focal": job.focal, "trim": job.trim}
 
 
-def _kept(out_dir: Path, job: TableTennisSettings) -> dict | None:
-    """The rallies already read for these settings, None when they have to be read from the video."""
+def _kept(out_dir: Path, job: TableTennisSettings, older: bool = False) -> dict | None:
+    """The rallies already read for these settings, None when they have to be read from the video. `older`: those an
+    older version read will do."""
     got = cache.load(out_dir)
-    return got if got and got["key"] == _events_key(job) else None
+    key = _events_key(job)
+    if got and older:
+        key["v"] = got["key"].get("v")
+    return got if got and got["key"] == key else None
 
 
 def _placed(out_dir: Path) -> bool:
@@ -246,9 +250,9 @@ def run(video: Path, out_dir: Path, settings: dict, progress: Progress = _noop, 
             before = json.loads((out_dir / "match.json").read_text(encoding="utf-8"))
         except Exception:
             pass
-    got = None if render or not before.get("video") else _kept(out_dir, job)
+    got = None if render or not before.get("video") else _kept(out_dir, job, older=True)
     if got is not None:
-        # a correction: the video is not needed (it may not even be here, bundle.py)
+        # a correction: the video is not needed (it may not even be here, bundle.py), nor what is read better since
         match = analyse(Path(video), out_dir, job, progress, got=got)
         match["video"]["offset_s"] = before["video"].get("offset_s", 0.0)
         match["video"]["source"] = before["video"].get("source")
