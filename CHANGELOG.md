@@ -13,6 +13,10 @@ Notable changes, newest first. The format follows
   lines and 30 frames per second at most. On a line of 30 Mbit/s a 4K video stopped to load and took 1 to 4 s to
   jump to another action; its copy plays without a stop and jumps in 0.2 s. It is made while the analysis runs. See
   `docs/worker.md`.
+- **Table tennis: the condensed match.** The Export tab makes a video without the waiting between the points,
+  with the sound and the HUD: 5 min 30 s instead of 25 minutes on one of our matches. It follows your corrections, and
+  the page says when points are missing from it. See `docs/table-tennis.md`.
+
 - **Table tennis: the table is found by itself.** When a match is prepared, its four corners are no longer clicked: the
   app looks at several pictures of the video, keeps the one that shows the table best, draws its outline with how sure
   it is, and waits for a yes. A corner can still be dragged, and all four still be clicked. When it is not sure enough,
