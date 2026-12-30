@@ -452,6 +452,12 @@ Notable changes, newest first. The format follows
 
 ### Changed
 
+- **Table tennis: the video is drawn three times faster, the detection takes an eighth less.** Loading the library
+  that finds the players left OpenCV on one core for everything that came after it. It gets them all back while a
+  match is read and while its video is drawn, and the next pictures are decoded meanwhile: an 18-minute match is drawn
+  in 47 seconds instead of 2 min 43 (M5 Max). The results and the pictures are the same. The other sports do not
+  change.
+
 - **Table tennis: a third less waiting on a Mac.** The network that finds the ball runs in half precision on Apple's
   graphics cards, as it did on NVIDIA's: the detection of three whole matches went from 77 to 52 minutes (M5 Max).
   The first pictures of each video are read both ways, and a Mac that would not find the same keeps full precision.
