@@ -15,9 +15,12 @@ const props = defineProps<{
   at: Omit<PlayerSearch, 'refused' | 'found_t'> | null
   width: number
   height: number
+  /** said while the court is not placed, in the sport's own words */
+  waiting?: string
 }>()
-const nameA = defineModel<string>('nameA', { required: true })
-const nameB = defineModel<string>('nameB', { required: true })
+/** left out by a page that writes the names itself, in the `name` slot */
+const nameA = defineModel<string>('nameA', { default: '' })
+const nameB = defineModel<string>('nameB', { default: '' })
 const near = defineModel<'' | Side>('near', { required: true })
 /** the names are written here: the page has no need to ask for them */
 const shown = defineModel<boolean>('shown', { required: true })
@@ -73,7 +76,7 @@ function write(side: Side, ev: Event) {
 }
 const facesAt = (end: number) => (seen.value?.players ?? []).filter((p) => p.end === end)
 const said = computed(() => {
-  if (state.value === 'waiting') return t('tennis.faces.waiting')
+  if (state.value === 'waiting') return props.waiting ?? t('tennis.faces.waiting')
   if (!ready.value) return t('tennis.faces.searching')
   const asked = t(seen.value!.clear ? 'tennis.faces.found' : 'tennis.faces.unsure')
   return turning.value ? `${asked} ${t('tennis.faces.turning')}` : asked
