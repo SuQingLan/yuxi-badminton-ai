@@ -33,6 +33,8 @@ ABANDONED_S = 3600.0
 HELD_S, HELD_STEP_S = 5.0, 0.02
 
 STAGE_WEIGHTS = {"detect": (0.0, 0.48), "shuttle": (0.48, 0.12), "track": (0.6, 0.12), "render": (0.72, 0.28)}
+# a fresh job that only fills the caches for a segmented batch: no HUD video is drawn for the segment itself
+ANALYSIS_ONLY_WEIGHTS = {"detect": (0.0, 0.72), "shuttle": (0.72, 0.18), "track": (0.90, 0.10)}
 # a run that does not draw the video (a correction of the results, from the caches)
 QUICK_WEIGHTS = {"detect": (0.0, 0.03), "shuttle": (0.03, 0.03), "track": (0.06, 0.94)}
 # a run that only draws the video again (the results come from the caches): its progress is the drawing's
@@ -198,10 +200,19 @@ class Engine:
 
         JobSettings.from_dict(settings)
 
-    def run(self, video: Path, out_dir: Path, settings: dict, progress, render: bool = True) -> None:
+    def run(
+        self,
+        video: Path,
+        out_dir: Path,
+        settings: dict,
+        progress,
+        render: bool = True,
+        measure: bool | None = None,
+        zoom: bool = True,
+    ) -> None:
         from .pipeline import JobSettings, run
 
-        run(video, out_dir, JobSettings.from_dict(settings), progress, render=render)
+        run(video, out_dir, JobSettings.from_dict(settings), progress, render=render, measure=measure, zoom=zoom)
 
 
 class JobStore:
@@ -248,9 +259,11 @@ class JobStore:
 
     def get(self, job_id: str) -> dict:
         path = self.dir(job_id) / "job.json"
-        if not path.exists():
-            raise KeyError(job_id)
+        # the check and the read happen under the lock: on Windows a writer replacing job.json briefly
+        # removes the old name, and a concurrent reader must wait instead of believing the job is gone
         with self.lock:
+            if not path.exists():
+                raise KeyError(job_id)
             return json.loads(path.read_text(encoding="utf-8"))
 
     def _save(self, job: dict) -> None:
@@ -267,12 +280,14 @@ class JobStore:
 
     def list(self) -> list[dict]:
         jobs = []
-        for d in self.root.iterdir():
-            if (d / "job.json").exists():
-                try:
-                    jobs.append(json.loads((d / "job.json").read_text(encoding="utf-8")))
-                except Exception:
-                    continue
+        with self.lock:
+            for d in self.root.iterdir():
+                p = d / "job.json"
+                if p.exists():
+                    try:
+                        jobs.append(json.loads(p.read_text(encoding="utf-8")))
+                    except Exception:
+                        continue
         return sorted(jobs, key=lambda j: -j.get("created_at", 0))
 
     def create(self, filename: str, src_stream) -> dict:
@@ -321,15 +336,28 @@ class JobStore:
         return job["video_url"] if job.get("video_url") else self.dir(job_id) / job["video"]
 
     # ------------------------------------------------------------- queue
-    def enqueue(self, job_id: str, settings: dict, render: bool = True, redraw: bool = False) -> dict:
+    def enqueue(
+        self,
+        job_id: str,
+        settings: dict,
+        render: bool = True,
+        redraw: bool = False,
+        *,
+        allow_new_analysis_only: bool = False,
+        batch_id: str | None = None,
+    ) -> dict:
         """Queue the analysis of a job. `render=False`: a correction of its results, which leaves the HUD
         video as it is (see pipeline.run); only for a job that has a result. `redraw`: the run only draws
-        the video of the results it has (the interface keeps them on screen meanwhile)."""
+        the video of the results it has (the interface keeps them on screen meanwhile).
+
+        `allow_new_analysis_only` + `batch_id` are for the segments of a segmented batch: a freshly uploaded
+        segment runs detection/tracking only, fills its caches and draws no HUD of its own."""
         with self.lock:
             job = self.get(job_id)
             if job["status"] in ("queued", "processing"):
                 raise RuntimeError("job already queued")
-            if not render and job["status"] != "done":
+            fresh_segment = bool(batch_id and allow_new_analysis_only and job["status"] == "uploaded" and not render)
+            if not render and job["status"] != "done" and not fresh_segment:
                 raise RuntimeError("the analysis is not finished: nothing to correct yet")
             self.engine.validate(settings)  # validate early
             if render:  # a correction only writes the results
@@ -342,6 +370,7 @@ class JobStore:
             drawn = job.get("video_settings") or (
                 shown if job.get("has_output") and not job.get("video_stale") else None
             )
+            extra = {"batch_id": batch_id, "analysis_only": True} if batch_id else {}
             job = self.update(
                 job_id,
                 settings=settings,
@@ -361,6 +390,7 @@ class JobStore:
                 correct_error=None,
                 video_settings=drawn,
                 video_at=job.get("video_at") or job.get("finished_at"),
+                **extra,
             )
             self.pending.append(job_id)
             self.wake.notify()
@@ -474,15 +504,25 @@ class JobStore:
 
     def _run(self, job_id: str, settings: dict, progress, render: bool) -> None:
         """The work of one run, a sport's store may add its own."""
+        job = self.get(job_id)
+        # a segment analysed for a segmented batch: no camera-motion pass (the full video will be put back
+        # together from the caches) and no zoomed second pass (done once on the full video by the batch)
+        extra = {"measure": False, "zoom": False} if job.get("batch_id") else {}
         if render:
-            self.engine.run(self.video_path(job_id), self.dir(job_id), settings, progress)
+            self.engine.run(self.video_path(job_id), self.dir(job_id), settings, progress, **extra)
         else:
-            self.engine.run(self.video_path(job_id), self.dir(job_id), settings, progress, render=False)
+            self.engine.run(self.video_path(job_id), self.dir(job_id), settings, progress, render=False, **extra)
 
     def _process(self, job_id: str, token: CancelToken) -> None:
         last = [0.0]
-        render = self.get(job_id).get("render", True) is not False
-        weights = QUICK_WEIGHTS if not render else REDRAW_WEIGHTS if self.get(job_id).get("redraw") else STAGE_WEIGHTS
+        job = self.get(job_id)
+        render = job.get("render", True) is not False
+        if not render and job.get("batch_id"):
+            weights = ANALYSIS_ONLY_WEIGHTS
+        elif not render:
+            weights = QUICK_WEIGHTS
+        else:
+            weights = REDRAW_WEIGHTS if job.get("redraw") else STAGE_WEIGHTS
 
         def progress(stage: str, frac: float) -> None:
             start, span = weights.get(stage, (0.0, 1.0))

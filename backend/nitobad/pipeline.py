@@ -836,10 +836,22 @@ def last_timings(out_dir: Path) -> dict:
         return {}
 
 
-def run(video: Path, out_dir: Path, job: JobSettings, progress: Progress = _noop, render: bool = True) -> dict:
+def run(
+    video: Path,
+    out_dir: Path,
+    job: JobSettings,
+    progress: Progress = _noop,
+    render: bool = True,
+    measure: bool | None = None,
+    zoom: bool = True,
+) -> dict:
     """The whole analysis. `render=False`: everything but the HUD video, which stays as the previous run drew
     it. With the detections and the shuttle track in their caches, that is how a correction of the results
     (a winner, a shot, a name, the score) is computed: seconds instead of the minutes the video takes.
+
+    `measure=False`: do not look again for camera movements (used when the caches already come from a full
+    analysis, e.g. a segmented batch whose segments were put back together). `zoom=False`: skip the second,
+    zoomed detection pass (used for the segments of such a batch).
 
     `timings` in the statistics: how long the analysis took (`analyse_s`), whether it came from the caches
     (`from_cache`: then it is what a correction costs on this computer) and how long the video took to draw
@@ -853,8 +865,10 @@ def run(video: Path, out_dir: Path, job: JobSettings, progress: Progress = _noop
 
     before = last_timings(out_dir)
     t0 = time.time()
+    if measure is None:
+        measure = render
     # a correction (no video drawn) keeps the view of the results it corrects
-    analysis, ev, video = analyse(video, out_dir, job, watched, measure=render)
+    analysis, ev, video = analyse(video, out_dir, job, watched, zoom=zoom, measure=measure)
     events = events_stats(analysis, ev, analysis.rallies) if ev is not None else None
     stats = analysis.stats()
     stats["events"] = events

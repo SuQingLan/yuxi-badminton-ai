@@ -37,6 +37,7 @@ from nitomatch.sports.volleyball.api import build_router as volleyball_router
 from nitomatch.sports.volleyball.app import App as VolleyballApp
 
 from . import data_folder, exchange, hud_preview, replay, room, service
+from .batches import BatchStore
 from .config import DATA_DIR, DATA_SOURCE, ROOT_DIR, env_raw, settings
 from .export import match_document
 from .court_detect import snap_corners
@@ -71,6 +72,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 store = JobStore()
+batches = BatchStore(store)
 
 # Run as the service of another server (service.py): every API route asks for its token,
 # except the health check (Docker's, which says nothing of the videos).
@@ -286,6 +288,100 @@ class StartRequest(BaseModel):
     player_boxes: list[Box] = Field(default_factory=list, max_length=4)
 
 
+class SegmentRequest(BaseModel):
+    """Segmented analysis: the same settings as a normal run plus output options."""
+
+    settings: StartRequest
+    height: int = Field(default=1080, ge=360, le=2160)
+    fps: float = Field(default=100, gt=1, le=240)
+    segment_s: float = Field(default=30, ge=5, le=120)
+
+
+def _batch(batch_id: str) -> dict:
+    try:
+        return batches.get(batch_id)
+    except KeyError:
+        raise HTTPException(404, "batch not found")
+
+
+def _batch_summary(batch: dict) -> dict:
+    return {k: v for k, v in batch.items() if k not in ("settings", "segments", "source_meta")}
+
+
+@app.get("/api/batches")
+def list_batches() -> list[dict]:
+    return [_batch_summary(b) for b in batches.list()]
+
+
+@app.get("/api/batches/{batch_id}")
+def get_batch(batch_id: str) -> dict:
+    return _batch(batch_id)
+
+
+@app.post("/api/jobs/{job_id}/segments", status_code=201)
+def create_segments(job_id: str, req: SegmentRequest) -> dict:
+    _job(job_id)
+    settings = req.settings.model_dump()
+    try:
+        seq = parse_scores(req.settings.score_sequence)
+        check_sequence(seq, tuple(req.settings.score_start))
+    except ValueError as exc:
+        raise HTTPException(400, f"score sequence: {exc}")
+    try:
+        return batches.create(job_id, settings, height=req.height, fps=req.fps, segment_s=req.segment_s)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc))
+
+
+@app.post("/api/batches/{batch_id}/cancel")
+def cancel_batch(batch_id: str) -> dict:
+    _batch(batch_id)
+    return batches.cancel(batch_id)
+
+
+@app.delete("/api/batches/{batch_id}")
+def delete_batch(batch_id: str) -> dict:
+    _batch(batch_id)
+    try:
+        return {"deleted": batches.delete(batch_id)}
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc))
+
+
+@app.get("/api/batches/{batch_id}/video")
+def batch_video(batch_id: str, download: bool = False):
+    batch = _batch(batch_id)
+    path = batches.video_path(batch_id)
+    if not path.exists():
+        raise HTTPException(404, "no merged video yet")
+    name = f"{Path(batch['filename']).stem}-分段合并-HUD.mp4" if download else None
+    return FileResponse(path, media_type="video/mp4", filename=name)
+
+
+@app.get("/api/batches/{batch_id}/stats")
+def batch_stats(batch_id: str):
+    _batch(batch_id)
+    path = batches.stats_path(batch_id)
+    if not path.exists():
+        raise HTTPException(404, "no merged stats yet")
+    return JSONResponse(json.loads(path.read_text(encoding="utf-8")))
+
+
+@app.get("/api/batches/{batch_id}/match.json")
+def batch_match(batch_id: str, download: bool = False):
+    batch = _batch(batch_id)
+    path = batches.stats_path(batch_id)
+    if not path.exists():
+        raise HTTPException(404, "no merged stats yet")
+    document = match_document(
+        json.loads(path.read_text(encoding="utf-8")), batch.get("filename"), batch.get("created_at"), app.version
+    )
+    headers = {"Content-Disposition": f'attachment; filename="nitomatch-badminton-segments-{batch_id}.json"'} if download else None
+    return JSONResponse(document, headers=headers)
+
+
 class CorrectRequest(BaseModel):
     """What the owner corrects once the analysis is done (jobs.CORRECTABLE). A field left out stays as it is;
     a field sent replaces the one of the result, whole."""
@@ -334,7 +430,8 @@ def health() -> dict:
 
 @app.get("/api/jobs")
 def list_jobs() -> list[dict]:
-    return store.list()
+    # the segments of a segmented batch are internal jobs: they are shown through /api/batches/{id}
+    return [j for j in store.list() if not j.get("batch_id")]
 
 
 @app.put("/api/jobs", status_code=201)

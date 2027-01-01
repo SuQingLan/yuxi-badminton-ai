@@ -11,6 +11,7 @@ import {
   type HudPreviewRequest,
   type HudSettings,
   type Job,
+  type JobSettings,
   type Mode,
   type Point,
   type PreviewPerson,
@@ -93,7 +94,7 @@ const playerBoxes = computed<Box[]>(() => {
   return same ? s.boxes : []
 })
 const previewFailed = ref(false)
-const busy = ref<'snap' | 'detect' | 'start' | null>(null)
+const busy = ref<'snap' | 'detect' | 'start' | 'segments' | null>(null)
 const message = ref('')
 const error = ref('')
 
@@ -521,34 +522,50 @@ function teamHeader(side: number) {
 /** player slot whose name is being typed: highlighted on the image */
 const focusedSlot = ref<number | null>(null)
 
-async function start() {
-  busy.value = 'start'
-  error.value = ''
+function buildSettings(): JobSettings {
   // corrections only make sense for the rallies and players detected with the same court/mode
   const same =
     JSON.stringify(corners.value) === JSON.stringify(job.value?.settings?.corners) &&
     mode.value === job.value?.settings?.mode
+  return {
+    corners: corners.value,
+    mode: mode.value,
+    init_time: frameTime.value,
+    team_names: teamNames.value,
+    player_names: playerNames.value.slice(0, nPlayers.value),
+    hud: { ...hud },
+    shuttle: shuttle.value && shuttleModel.value,
+    focal: manualFocal.value,
+    trim: trim.value,
+    score_final: scoreMode.value === 'final' ? [scoreFinal.value[0] | 0, scoreFinal.value[1] | 0] : null,
+    score_sequence: scoreMode.value === 'sequence' ? scoreSequence.value : '',
+    score_start: [Math.max(0, scoreStart.value[0] | 0), Math.max(0, scoreStart.value[1] | 0)],
+    rally_overrides: same ? overrides.value : {},
+    handed: same ? (job.value?.settings?.handed ?? {}) : {},
+    // the analysis starts from the very people shown (corrected by a click or not)
+    player_boxes: playerBoxes.value,
+  }
+}
+
+async function start() {
+  busy.value = 'start'
+  error.value = ''
   try {
-    await api.start(id, {
-      corners: corners.value,
-      mode: mode.value,
-      init_time: frameTime.value,
-      team_names: teamNames.value,
-      player_names: playerNames.value.slice(0, nPlayers.value),
-      hud: { ...hud },
-      shuttle: shuttle.value && shuttleModel.value,
-      focal: manualFocal.value,
-      trim: trim.value,
-      score_final: scoreMode.value === 'final' ? [scoreFinal.value[0] | 0, scoreFinal.value[1] | 0] : null,
-      score_sequence: scoreMode.value === 'sequence' ? scoreSequence.value : '',
-      score_start: [Math.max(0, scoreStart.value[0] | 0), Math.max(0, scoreStart.value[1] | 0)],
-      rally_overrides: same ? overrides.value : {},
-      handed: same ? (job.value?.settings?.handed ?? {}) : {},
-      // the analysis starts from the very people shown (corrected by a click or not)
-      player_boxes: playerBoxes.value,
-    })
+    await api.start(id, buildSettings())
     clearDraft()
     router.push({ name: 'job', params: { id } })
+  } catch (e) {
+    error.value = (e as Error).message
+    busy.value = null
+  }
+}
+
+async function startSegments() {
+  busy.value = 'segments'
+  error.value = ''
+  try {
+    const batch = await api.startSegments(id, buildSettings(), { height: 1080, fps: 100, segment_s: 30 })
+    router.push({ name: 'batch', params: { id: batch.id } })
   } catch (e) {
     error.value = (e as Error).message
     busy.value = null
@@ -862,6 +879,20 @@ const shownCount = computed(
                   <button class="link" @click="go('hud')">{{ t('setup.sum.edit') }}</button>
                 </dd>
               </dl>
+            </div>
+
+            <!-- long / high-frame-rate video: transcode + 30 s segments + merged whole-match analysis -->
+            <div v-if="step === 'run'" class="panel step seg-panel">
+              <h3>{{ t('batch.segmentTitle') }}</h3>
+              <p class="small muted">{{ t('batch.segmentHelp') }}</p>
+              <p class="small seg-opts">{{ t('batch.options', { height: 1080, fps: 100, seconds: 30 }) }}</p>
+              <button
+                class="btn big"
+                :disabled="corners.length !== 4 || !!busy || !!sequenceError"
+                @click="startSegments"
+              >
+                {{ busy === 'segments' ? t('batch.starting') : t('batch.start') }}
+              </button>
             </div>
 
             <div v-if="error" class="error-box small">{{ error }}</div>
@@ -1210,5 +1241,20 @@ const shownCount = computed(
   .stepper button {
     justify-content: center;
   }
+}
+.seg-panel {
+  margin-top: 12px;
+  border-color: rgba(79, 216, 255, 0.35);
+}
+.seg-panel h3 {
+  margin-top: 0;
+}
+.seg-opts {
+  color: var(--accent, #4fd8ff);
+  font-weight: 600;
+  margin: 4px 0 10px;
+}
+.seg-panel .btn.big {
+  width: 100%;
 }
 </style>

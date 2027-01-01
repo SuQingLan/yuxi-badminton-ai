@@ -102,6 +102,70 @@ export interface JobSettings {
   player_boxes?: [number, number, number, number][]
 }
 
+export type BatchStatus = 'queued' | 'preparing' | 'analysing' | 'merging' | 'done' | 'error' | 'cancelled'
+
+export interface BatchSegment {
+  index: number
+  start: number
+  end: number
+  duration?: number
+  n_frames?: number
+  job_id: string | null
+  status: 'pending' | 'analysing' | 'done' | 'error' | 'cancelled'
+  progress: number
+  error?: string | null
+  summary?: {
+    n_frames?: number
+    duration_s?: number
+    rallies?: number
+    shots?: number
+    score_end?: [number, number]
+  } | null
+}
+
+export interface BatchMerged {
+  video: string
+  stats: string
+  width?: number
+  height?: number
+  fps?: number
+  n_frames?: number
+  duration_s?: number
+  score?: [number, number]
+  rallies?: number
+  shots?: number
+  render_s?: number | null
+  analyse_s?: number | null
+}
+
+export interface BatchSummary {
+  id: string
+  source_job_id: string
+  filename: string
+  status: BatchStatus
+  stage: string
+  substage?: string | null
+  progress: number
+  cancelling?: boolean
+  error?: string | null
+  options: { height: number; fps: number; segment_s: number }
+  trim?: [number, number] | null
+  duration_s: number
+  width?: number | null
+  height?: number | null
+  segments_total: number
+  completed_segments: number
+  merged?: BatchMerged | null
+  created_at: number
+  updated_at: number
+  started_at?: number | null
+  finished_at?: number | null
+}
+
+export interface Batch extends BatchSummary {
+  segments: BatchSegment[]
+}
+
 /** What the owner says of a shot: its name, who played it (a field left out: as the rules found it). */
 export interface HitOverride {
   shot?: Shot | null
@@ -514,6 +578,20 @@ export const api = {
       body: JSON.stringify({ folder }),
     }).then((r) => json<Storage>(r)),
   jobs: () => fetch('/api/jobs').then((r) => json<Job[]>(r)),
+  batches: () => fetch('/api/batches').then((r) => json<BatchSummary[]>(r)),
+  batch: (id: string) => fetch(`/api/batches/${id}`).then((r) => json<Batch>(r)),
+  startSegments: (
+    id: string,
+    settings: JobSettings,
+    options: { height: number; fps: number; segment_s: number },
+  ) => post(`/api/jobs/${id}/segments`, { settings, ...options }).then((r) => json<Batch>(r)),
+  cancelBatch: (id: string) => fetch(`/api/batches/${id}/cancel`, { method: 'POST' }).then((r) => json<Batch>(r)),
+  removeBatch: (id: string) => fetch(`/api/batches/${id}`, { method: 'DELETE' }).then((r) => json<{ deleted: boolean }>(r)),
+  batchStats: (id: string) => fetch(`/api/batches/${id}/stats`).then((r) => json<Stats>(r)),
+  batchVideoUrl: (id: string, v?: number) => `/api/batches/${id}/video${v ? `?v=${v}` : ''}`,
+  batchDownloadUrl: (id: string) => `/api/batches/${id}/video?download=true`,
+  batchMatchUrl: (id: string) => `/api/batches/${id}/match.json?download=true`,
+  batchStatsUrl: (id: string) => `/api/batches/${id}/stats`,
   /** everything the analysis knows about [t0, t1] (s) in 3D, for the replay */
   replay: (id: string, t0: number, t1: number) =>
     fetch(`/api/jobs/${id}/replay?t0=${t0.toFixed(2)}&t1=${t1.toFixed(2)}`).then((r) => json<ReplayScene>(r)),

@@ -33,6 +33,12 @@ const pages: RouteRecordRaw[] = [
     component: SITE ? localOnly : () => import('./views/JobView.vue'),
     meta: { app: true, sport: 'badminton' },
   },
+  {
+    path: '/badminton/batches/:id',
+    name: 'batch',
+    component: SITE ? localOnly : () => import('./views/BatchView.vue'),
+    meta: { app: true, sport: 'badminton' },
+  },
   // football: its matches, a new one step by step, then a match and its tabs (analysis, players,
   // questions, results, export, video; calibrate/<camera> and tag are reached from them)
   {

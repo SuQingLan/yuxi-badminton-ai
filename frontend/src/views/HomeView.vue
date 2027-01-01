@@ -2,12 +2,13 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { api, fmtDuration, NO_ANSWER, type Job } from '../lib/api'
+import { api, fmtDuration, NO_ANSWER, type BatchSummary, type Job } from '../lib/api'
 import SportSwitch from '../components/SportSwitch.vue'
 
 const { t, d } = useI18n()
 const router = useRouter()
 const jobs = ref<Job[]>([])
+const batches = ref<BatchSummary[]>([])
 const dragging = ref(false)
 const uploading = ref<number | null>(null)
 const error = ref('')
@@ -17,13 +18,21 @@ let soon: number | undefined
 
 async function refresh() {
   try {
-    jobs.value = await api.jobs()
+    const [j, b] = await Promise.all([api.jobs(), api.batches()])
+    jobs.value = j
+    batches.value = b
   } catch {
     /* server offline: header shows it */
   }
   // an analysis that is stopping is gone within seconds: do not wait for the next round
   clearTimeout(soon)
-  if (jobs.value.some((j) => j.cancelling)) soon = window.setTimeout(refresh, 1000)
+  if (jobs.value.some((j) => j.cancelling) || batches.value.some((b) => b.cancelling)) {
+    soon = window.setTimeout(refresh, 1000)
+  }
+}
+
+function openBatch(b: BatchSummary) {
+  router.push({ name: 'batch', params: { id: b.id } })
 }
 
 async function handle(files: FileList | null | undefined) {
@@ -123,6 +132,24 @@ onUnmounted(() => {
       <div v-if="error" class="error-box">{{ error }}</div>
     </section>
 
+    <section v-if="batches.length" class="recent">
+      <h2>{{ t('batch.recentTitle') }}</h2>
+      <div class="batch-list">
+        <article v-for="b in batches" :key="b.id" class="panel batch-card" @click="openBatch(b)">
+          <div class="batch-main">
+            <div class="fname" :title="b.filename">{{ b.filename }}</div>
+            <div class="muted small">
+              {{ t(`batch.status.${b.status}`) }} · {{ b.options.height }}p / {{ b.options.fps }}fps /
+              {{ b.options.segment_s }}s · {{ fmtDuration(b.duration_s) }} · {{ b.completed_segments }}/{{ b.segments_total }}
+              {{ t('batch.segUnit') }}
+            </div>
+            <div class="progress thin batch-bar"><div :style="{ width: `${b.progress * 100}%` }" /></div>
+          </div>
+          <button class="btn sm">{{ t('batch.open') }}</button>
+        </article>
+      </div>
+    </section>
+
     <section class="recent">
       <h2>{{ t('home.recent') }}</h2>
       <p v-if="!jobs.length" class="muted">{{ t('home.empty') }}</p>
@@ -203,6 +230,36 @@ onUnmounted(() => {
 }
 .recent h2 {
   margin-bottom: 14px;
+}
+.batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.batch-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.batch-card:hover {
+  border-color: var(--accent);
+}
+.batch-main {
+  flex: 1;
+  min-width: 0;
+}
+.batch-main .fname {
+  padding: 0;
+}
+.batch-bar {
+  position: static;
+  height: 5px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 3px;
 }
 .cards {
   display: grid;
