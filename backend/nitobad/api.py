@@ -170,7 +170,7 @@ Corner = Literal["TL", "TR", "BL", "BR"]
 class HudSettings(BaseModel):
     """Mirror of hud.HudOptions (same names and defaults)."""
 
-    lang: Literal["fr", "en"] = "fr"
+    lang: Literal["fr", "en", "zh"] = "fr"
     # style
     theme: Literal["esport", "broadcast", "minimal"] = "esport"
     accent: Hex = "#4fd8ff"

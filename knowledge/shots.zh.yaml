@@ -1,0 +1,118 @@
+# Simplified Chinese overlay for shots.yaml (deep-merged at load time).
+
+shots:
+  serve_short:
+    hud: {zh: "短发球"}
+    zh: "短发球"
+    notes:
+      zh: "双打标准发球：球应擦着网带飞过，落在短发球线后不远处。"
+  serve_long:
+    hud: {zh: "长发球"}
+    zh: "长发球 / 偷后场"
+    notes:
+      zh: "单打的标准发球；双打中用偷后场突袭站位过靠前的接发球员。"
+  serve:
+    hud: {zh: "发球"}
+    zh: "发球"
+    notes:
+      zh: "未看到羽毛球时的发球（无法判断是短发球还是长发球）。"
+  clear:
+    hud: {zh: "高远球"}
+    zh: "高远球"
+    variants:
+      defensive: {zh: "防守型高远球（高弧度）"}
+      attacking: {zh: "进攻型平高球"}
+    notes:
+      zh: "把对手压到后场，为自己争取回位时间。回得太短等于送给对手杀球。"
+  drop:
+    hud: {zh: "吊球"}
+    zh: "吊球"
+    variants:
+      slow: {zh: "慢速吊球"}
+      fast: {zh: "快速劈吊"}
+    notes:
+      zh: "用与杀球或高远球相同的准备动作来隐蔽意图，让球刚过网就下坠。"
+  smash:
+    hud: {zh: "杀球"}
+    zh: "杀球"
+    variants:
+      full: {zh: "全力杀球"}
+      half: {zh: "轻杀"}
+      jump: {zh: "跳杀"}
+    notes:
+      zh: "最主要的进攻手段。双打中瞄准两名防守球员之间或身体（持拍侧髋部）。"
+  drive:
+    hud: {zh: "平抽"}
+    zh: "平抽"
+    notes:
+      zh: "双打中典型的网带高度平球对抽。赢下平抽就能迫使对手挑球。"
+  push:
+    hud: {zh: "推球"}
+    zh: "推球"
+    notes:
+      zh: "把球平推到中场，通常推在两名对手之间或前场球员身后。"
+  lift:
+    hud: {zh: "挑球"}
+    zh: "挑球"
+    notes:
+      zh: "把球从前场挑向后场。双打中挑球意味着转入防守（左右站位）。"
+  net_shot:
+    hud: {zh: "放网"}
+    zh: "放网"
+    variants:
+      tumble: {zh: "搓球（翻滚过网）"}
+      cross: {zh: "斜线放网"}
+    notes:
+      zh: "击球点越高、离网带越近，放出的球就越贴网、对手越难挑起。"
+  net_kill:
+    hud: {zh: "扑杀"}
+    zh: "网前扑杀"
+    notes:
+      zh: "对手网前回球过高，用短促的挥拍向下扑压。双打前场球员最期待这一拍。"
+  block:
+    hud: {zh: "挡球"}
+    zh: "挡球 / 接杀挡网"
+    notes:
+      zh: "借杀球的速度轻挡回前场，迫使进攻者向前移动。"
+  half_smash:
+    hud: {zh: "轻杀"}
+    zh: "轻杀"
+    notes:
+      zh: "球速低于该球员最快杀球的 70%（或低于 150 km/h）的杀球：同样向下打，但以落点为主而非力量。"
+  slice:
+    hud: {zh: "劈吊"}
+    zh: "劈吊"
+    notes:
+      zh: "正手侧打出的斜线吊球。视频中看不到拍面；只有拍弦切过球时，吊球才会飞向斜线。"
+  reverse_slice:
+    hud: {zh: "反切"}
+    zh: "反切"
+    notes:
+      zh: "绕头打出的斜线吊球，拍弦向相反方向切击羽毛球。"
+  net_spin:
+    hud: {zh: "搓球"}
+    zh: "搓球"
+    notes:
+      zh: "落在距网 1.3 米以内的直线放网。由于贴网，球被搓出旋转并翻滚过网带。"
+
+qualifiers:
+  stroke:
+    forehand: {zh: "正手"}
+    backhand: {zh: "反手"}
+    around_head: {zh: "绕头击球"}
+  course:
+    straight: {zh: "直线"}
+    middle: {zh: "中路"}
+    cross: {zh: "斜线"}
+  height:
+    high: {zh: "高点击球"}
+    mid: {zh: "中位击球"}
+    low: {zh: "低位击球"}
+    very_low: {zh: "极低点击球"}
+  jump: {zh: "起跳 {cm} 厘米"}
+
+point_outcomes:
+  winner: {zh: "制胜分（对手未能碰到球）"}
+  forced_error: {zh: "受迫失误（对手在压力下碰到球但回球失败）"}
+  unforced_error: {zh: "非受迫失误（无压力下下网或出界）"}
+  service_fault: {zh: "发球失误"}

@@ -7,7 +7,7 @@ import SportMenu from './components/SportMenu.vue'
 import { api } from './lib/api'
 import { BETA, REPO_URL, SITE } from './lib/site'
 import { lastSport, shownSport, type SportId } from './lib/sports'
-import { LANGS, setLang, type Lang } from './i18n'
+import { LANG_LABELS, LANGS, setLang, type Lang } from './i18n'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -47,17 +47,17 @@ onBeforeUnmount(() => clearTimeout(retry))
       <RouterLink to="/" class="brand" :aria-label="t('nav.home')">
         <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
           <path
-            d="M16 50 V20 L44 46 V24"
+            d="M32 8 L45 39 L19 39 Z"
             fill="none"
             stroke="#4fd8ff"
-            stroke-width="6"
-            stroke-linecap="round"
+            stroke-width="5"
             stroke-linejoin="round"
           />
-          <circle cx="46" cy="13" r="6" fill="#5cf2a6" />
+          <path d="M26 25 H38 M22 34 H42" fill="none" stroke="#4fd8ff" stroke-width="3" stroke-linecap="round" />
+          <circle cx="32" cy="48" r="7" fill="#5cf2a6" />
         </svg>
-        <span class="name">NITO<b>MATCH</b></span>
-        <span v-if="BETA" class="beta">Beta</span>
+        <span class="name">羽析<b>AI</b></span>
+        <span v-if="BETA" class="beta">中文版</span>
       </RouterLink>
       <!-- inside the app: the sport of the page, and a menu of the others -->
       <SportMenu v-if="inApp" :sport="sport" />
@@ -108,7 +108,7 @@ onBeforeUnmount(() => clearTimeout(retry))
         </RouterLink>
         <div class="seg" role="group" :aria-label="t('app.language')">
           <button v-for="l in LANGS" :key="l" :class="{ on: locale === l }" @click="setLang(l as Lang)">
-            {{ l.toUpperCase() }}
+            {{ LANG_LABELS[l] }}
           </button>
         </div>
         <RouterLink v-if="!inApp" :to="appRoute" class="btn primary sm open-app">{{ t('nav.openApp') }}</RouterLink>

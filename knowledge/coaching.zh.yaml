@@ -1,0 +1,456 @@
+# Simplified Chinese overlay for coaching.yaml (deep-merged at load time; the
+# original FR / EN file is left untouched). Same structure and placeholders.
+
+words:
+  formation:
+    front_back: "前后站位"
+    side_by_side: "左右站位"
+    transition: "轮转过渡"
+  zone:
+    front: "前场"
+    mid: "中场"
+    rear: "后场"
+  speed: "（{v} km/h）"
+  including: "，其中 {v}"
+  net: "下网"
+  out: "出界"
+  unknown_shot: "未看到的击球"
+
+points:
+  outcome:
+    winner:
+      zh: "{player} 得分：{shot}{speed}。"
+      hud: {zh: "{shot} 制胜 · {player}"}
+    winner_unseen:
+      zh: "{team} 得分：羽毛球落在对方半场（未看到最后一拍）。"
+      hud: {zh: "制胜分"}
+    forced_error:
+      zh: "受迫失误：{player} 在压力下打{shot}，结果{error}。"
+      hud: {zh: "受迫失误 · {player}"}
+    unforced_error:
+      zh: "非受迫失误：{player} 的{shot}{error}。"
+      hud: {zh: "非受迫失误 · {player}"}
+    service_fault:
+      zh: "发球失误：{player}（{error}）。"
+      hud: {zh: "发球失误 · {player}"}
+    unknown:
+      zh: "未看到回合结束，{team} 得分（最后一拍：{player} 的{shot}）。"
+    serve:
+      zh: "未看到回合结束：{team} 得分，并由其发下一球（最后一拍：{player} 的{shot}）。"
+    manual:
+      zh: "{team} 得分（手动修正）；最后一拍：{player} 的{shot}。"
+  causes:
+    lifted_return:
+      zh: "{player} 接发球挑高：第二拍就把进攻权拱手让人。"
+      hud: {zh: "接发挑高"}
+    return_fault:
+      zh: "{player} 接发球失误：没有形成回合就送出这一分。"
+      hud: {zh: "接发失误"}
+    attack_given_up:
+      zh: "{player} 面对高球选择回高远球而非进攻：进攻权易主。"
+      hud: {zh: "让出进攻"}
+    open_court:
+      zh: "羽毛球落在距最近防守球员（{player}）{dist} 处：出现空当。"
+      hud: {zh: "空当"}
+    between:
+      zh: "羽毛球落在 {a} 与 {b} 之间，距较近者 {dist}：两人都没去接。"
+      hud: {zh: "两人之间"}
+    defender_beaten:
+      zh: "{player} 距羽毛球 {dist}，但未能回球{speed}。"
+    defence_close:
+      zh: "{player} 防守时距网 {dist}：站位太近，来不及反应杀球。"
+      hud: {zh: "防守过近"}
+    wrong_formation:
+      zh: "对手进攻时为{formation}（{team}），而非左右防守站位：一侧露出空当。"
+      hud: {zh: "阵型错误"}
+    empty_front:
+      zh: "网前无人（{team}）：两人距网都超过 {dist}。"
+      hud: {zh: "网前空虚"}
+    short_lift:
+      zh: "{player} 挑球过短：对手在距网 {dist} 处接球，在理想位置发起进攻。"
+      hud: {zh: "挑球过短"}
+    high_net:
+      zh: "{player} 的{shot}过高（高出网带 {dist}）：送给对手一个容易进攻的球。"
+      hud: {zh: "回球过高"}
+    late_start:
+      zh: "{player} 启动偏晚：{time} 之后才迈出第一步。"
+      hud: {zh: "启动偏晚"}
+    upright:
+      zh: "{player} 等待时双腿几乎伸直（髋部仅下沉 {pct}）：反应更慢。"
+    pressure_attack:
+      zh: "受到 {player} {shot}{speed}的压迫。"
+      hud: {zh: "受压"}
+    pressure_stretched:
+      zh: "{player} 在移动中击球{speed}：重心不稳。"
+      hud: {zh: "重心不稳"}
+    pressure_rushed:
+      zh: "上一拍之后只有 {time} 的时间准备。"
+    unforced:
+      zh: "没有明显压力：是可控的球。"
+      hud: {zh: "无压力"}
+    net_low:
+      zh: "羽毛球从网带下方 {dist} 处穿过。"
+    out_long:
+      zh: "出界：超出底线 {dist}。"
+      hud: {zh: "过长"}
+    out_side:
+      zh: "出界：偏出边线 {dist}。"
+      hud: {zh: "过宽"}
+    long_rally:
+      zh: "多拍回合（{shots} 拍）。"
+
+rules:
+  lift_depth:
+    title: "挑球深度"
+    tip: "你的挑球和高远球平均在距网 {value} 处被对手接住（{bad}/{n} 次过短）。"
+    good: "挑球到位：平均在距网 {value} 处被接住，对手只能从远处进攻。"
+    advice:
+      beginner: "挑球要又高又远，打向对方后场底线：宁可略长，也不要过短。"
+      intermediate: "瞄准对方场地的最后一米；被动时挑得更高——挑短了对手会在理想位置直接杀球。"
+      advanced: "把高挑（用于回位）与平快挑向两角（打乱进攻节奏）结合起来；永远不要挑到中场。"
+    exploit: "让 {player} 挑球：他挑出的球平均在距网 {value} 处被接住，正等着被杀。"
+    use: "{player} 的挑球很深（{value}）：可以放心挑球调整，再寻找反击机会。"
+
+  net_tight:
+    title: "网前技术"
+    tip: "你的放网、推球和挡球平均高出网带 {value}：对手可以直接进攻。"
+    good: "网前贴网：平均仅高出网带 {value}。"
+    advice:
+      beginner: "在网前不要发力击打：拍面放平，把球轻轻送过网带即可。"
+      intermediate: "尽量早一点、高一点、靠近网带击球，用拍面引导而不是拍打。"
+      advanced: "在网带高度击球并搓出旋转；等对手先做出选择后再变斜线。"
+    exploit: "打 {player} 的网前：他的回球平均高出网带 {value}，可以准备扑杀。"
+    use: "把回合引到网前：{player} 在网前很贴网（{value}），对手只能被迫挑球。"
+
+  serve_tight:
+    title: "短发球"
+    tip: "你的短发球平均高出网带 {value}：接发球方可以直接进攻。"
+    good: "贴网短发球：平均仅高出网带 {value}。"
+    advice:
+      beginner: "把球持在身前，轻推出去，不要挥拍：让球刚好越过网带。"
+      intermediate: "让球在过网前达到最高点，过网时已在下降；用拇指轻推，不要挥拍。"
+      advanced: "短发球和偷后场用同一个准备动作；发向 T 点，并交替发向边线内侧和接发球员身体。"
+    exploit: "进攻 {player} 的发球：他的发球高出网带 {value}。"
+
+  overhead_height:
+    title: "头顶击球点高度"
+    tip: "你的头顶击球平均高度只有 {value}：让球下落得太多了。"
+    good: "头顶球出手很早：平均高度 {value}。"
+    advice:
+      beginner: "移动到球的正下方，侧身站立，手臂伸直在头顶上方击球。"
+      intermediate: "更早移动到球的后面，手臂伸直在身前击球：击球点越高，球速越快、线路越陡。"
+      advanced: "起跳在肩前上方最高点击球：杀球的尖锐角度来自击球点高度。"
+    exploit: "高挑深挑给 {player}：他的击球点只有 {value}，进攻打不出陡峭角度。"
+
+  lifts_share:
+    title: "挑高球占比"
+    tip: "你的击球中有 {value} 是挑球：对手一直掌握进攻权。"
+    good: "你的挑球只占击球的 {value}：主动权在你手里。"
+    advice:
+      beginner: "只要球高于网带，就向下压或平抽；挑球只用来摆脱困境。"
+      intermediate: "当球低于网带时，先考虑贴网放网或平推；只有被动了才挑球。"
+      advanced: "用挡网或反抽代替挑球：通常先挑球的一方会输掉这一分。"
+    exploit: "保持进攻：{player} 有 {value} 的击球是挑球，前场球员准备扑杀。"
+
+  drop_tight:
+    title: "吊球深浅"
+    tip: "你的吊球在距网 {value} 处被接住：偏长，对手不用弯腰就能处理。"
+    good: "吊球够短：在距网 {value} 处被接住，对手必须挑球。"
+    advice:
+      beginner: "击球时放慢挥拍：让球刚过网就往下落。"
+      intermediate: "瞄准短发球线前方，并提高击球点，让球过网后急速下坠。"
+      advanced: "与杀球使用相同的准备动作；把慢速贴网吊球与快速劈吊到边线结合起来。"
+    exploit: "提前上步接 {player} 的吊球：他的吊球在距网 {value} 处被接住，可以直接平推回去。"
+
+  front_contact:
+    title: "前场击球点偏低"
+    tip: "你在前场击球时平均离地 {value}（网带高 1.55 米）：往往只剩挑球一个选择。"
+    good: "你在前场出手很早（平均离地 {value}）：可选的线路很多。"
+    advice:
+      beginner: "球一短，就举拍前伸、持拍脚蹬跨上网：击球点越高，选择越多。"
+      intermediate: "举拍等待，在对手挥拍时启动：高于网带就扑压，略低就放网而不是挑球。"
+      advanced: "从对手的准备动作判断吊球，在网带高度接球并搓球，迫使对手只能短挑。"
+    exploit: "吊球和放网打向 {player}：他平均离地 {value} 才击球，只剩挑球。"
+
+  smash_cross:
+    title: "斜线杀球"
+    tip: "你的 {n} 次杀球中有 {bad} 次打斜线：球飞行时间长，自己的场地也更容易露出空当。"
+    advice:
+      beginner: "杀球打直线：这是最短的路线。"
+      intermediate: "杀直线或杀两名防守球员之间的中路；只有对手挑球过短时才杀斜线。"
+      advanced: "瞄准直线防守球员的持拍侧髋部或中路；斜线作为变化手段，只在搭档已补好直线时使用。"
+    exploit: "{player} 的杀球大多是斜线（{n} 次中有 {bad} 次）：挡直线，那一侧会露出空当。"
+
+  errors:
+    title: "非受迫失误"
+    tip: "在你以击球结束的 {n} 分里，有 {value} 分是无压力下的非受迫失误{detail}。"
+    advice:
+      beginner: "先把球多回过去一次：瞄准场地中央，高出网带约 50 厘米。"
+      intermediate: "处理简单球时，离边线远一点、过网高一点：送掉一分和赢下一分同样重要。"
+      advanced: "位置不好时留出 30 厘米的边线余量；只有站稳平衡时才全力进攻。"
+    exploit: "让 {player} 多打回合：他在无压力下出现 {value} 次非受迫失误。"
+
+  winners:
+    title: "制胜分"
+    good: "{value} 次制胜分{detail}。"
+
+  smash_power:
+    title: "杀球"
+    good: "有力的杀球：最高 {value}（测量了 {n} 次杀球）。"
+    use: "为 {player} 的杀球（{value}）创造短挑：贴网放网和平推都可以。"
+
+  serve_return:
+    title: "接发球"
+    tip: "你 {n} 次接短发球中有 {bad} 次挑高：对手第三拍直接进攻。"
+    good: "接发球有 {value} 的比例采用平推或放网：主动在你手里。"
+    advice:
+      beginner: "举拍在身前，上步迎球，平推或轻放网前，不要挑高。"
+      intermediate: "早一点、在网带上方接发：平推到中场边线、贴网放网，或直接平抽发球者。"
+      advanced: "多样化：推发球者与搭档之间、斜线放网、追身进攻；保留挑球来惩罚站位过靠前的发球者。"
+    exploit: "短发球给 {player}：他 {n} 次接发有 {bad} 次挑高，准备第三拍进攻。"
+
+  return_errors:
+    title: "接发球失误"
+    tip: "接发球失误 {value} 次（共接发 {n} 次）。"
+    advice:
+      beginner: "先保证接发不失误：把球明显送过网带、推向场地中央，不要急着得分。"
+      intermediate: "发球前就举拍在身前；瞄准高出网带 20 到 30 厘米的位置。"
+      advanced: "挥拍短、握拍靠前；发球前就想好接发线路，只有在发球飘起来时才临时改变。"
+    exploit: "贴网发球给 {player}：他接发已失误 {value} 次。"
+
+  receive_position:
+    title: "接发站位"
+    tip: "你接发时距网 {value}，在短发球线后 {gap}。"
+    good: "你接发站位靠近发球线（距网 {value}）：能早点接球。"
+    advice:
+      beginner: "往前站到短发球线，一只脚在前，举拍在身前。"
+      intermediate: "前脚刚过发球线，重心前压，拍头在网带高度：接发更早也更高。"
+      advanced: "脚尖贴线，后脚蓄力随时后撤接偷发；略向中路靠，封住中路的短发球。"
+    exploit: "短发球贴网给 {player}：他接发站位距网 {value}，球会被压得很低。"
+
+  serve_position:
+    title: "发球站位"
+    tip: "你发球时距网 {value}，在短发球线后 {gap}。"
+    good: "你发球时靠近发球线（距网 {value}）：球飞行距离短，发完就已经在网前。"
+    advice:
+      beginner: "在 T 点附近、紧贴短发球线后面发球：球要飞行的距离更短。"
+      intermediate: "从 T 点发球，发完留在前面并举起球拍：发球者守网前，搭档守其余区域。"
+      advanced: "从 T 点发球后，顺着对手可能的回球方向跟进半步，封住放网和推球。"
+    exploit: "上步接 {player} 的发球：他发球站位距网 {value}，球飞过来需要时间，可以提前迎球。"
+
+  serve_points:
+    title: "发球得分"
+    tip: "你发球时 {n} 分中只赢了 {won} 分。"
+    good: "发球时 {n} 分中赢了 {won} 分。"
+    advice:
+      beginner: "发一个刚好过网带的安全短发球，然后马上把球拍举起来。"
+      intermediate: "为第三拍做准备：发球者在网前，搭档准备进攻任何挑高的回球。"
+      advanced: "交替使用 T 点短发球、外侧短发球和偷后场；多发给进攻性较弱的接发球员。"
+
+  short_rallies:
+    title: "回合开局几拍"
+    tip: "你输掉的 {n} 分中有 {value} 在开局 4 拍内就结束了（同一阶段你赢了 {won} 分）。"
+    advice:
+      beginner: "练好发球和接发球：这几拍就决定了这类回合。"
+      intermediate: "专项练习发球、接发和第三拍：平推接发，以及发球后立即跟到网前。"
+      advanced: "每场比赛准备两套发球和接发套路，对手一适应就马上更换。"
+    exploit: "从发球和接发开始施压：他们输掉的 {n} 分中有 {value} 在 4 拍内结束。"
+
+  first_lift:
+    title: "谁先挑球"
+    tip: "{n} 个回合中有 {mine} 个是你先挑球，其中你输了 {lost} 个。"
+    good: "{n} 个回合中有 {opp} 个是对手先挑球：进攻权在你这边。"
+    advice:
+      beginner: "只要球在身前可打，就平推或放网，不要挑球。"
+      intermediate: "发球、接发、第三拍：尽量把球压住；谁先挑球，谁就把杀球机会送给对方。"
+      advanced: "用平抽和推中场边线控制中场，迫使对手先挑球。"
+    exploit: "回合前几拍把球压低：他们 {n} 个回合中有 {mine} 个先挑球。"
+
+  attack_choice:
+    title: "高球处理"
+    tip: "在 {n} 个高球中，你有 {bad} 个选择回高远球而非进攻：进攻权又回到对手手里。"
+    good: "你把 {value} 的高球转化为进攻（杀球或吊球）：主动权在你手里。"
+    advice:
+      beginner: "遇到高球就向下打：吊球或杀球，哪怕轻一点，也能迫使对手挑球。"
+      intermediate: "保持进攻：能抢到球后面时就杀，来不及就快吊；只有失去平衡时才回高远球。"
+      advanced: "用相同的准备动作混合杀球、轻杀和劈吊；平高球只在对手前场球员提前移动时用来压后场。"
+    exploit: "放心高挑给 {player}：他 {n} 个高球中有 {bad} 个回高远球而不是进攻。"
+
+  targeted:
+    title: "被针对的球员"
+    tip: "{player} 要接 {value} 的对手击球（共 {n} 次）：对手在集中攻击他。"
+    advice:
+      beginner: "{player} 的搭档靠近一些，承担中路的来球。"
+      intermediate: "帮 {player} 分担压力：斜线挑球可以交换进攻方，也改变被压制的防守人。"
+      advanced: "反过来利用：{player} 挡短球到网前，搭档跟进扑杀对手的回球。"
+
+  ready_stance:
+    title: "准备姿势"
+    tip: "对手击球时，你的髋部平均只下沉 {value}：双腿几乎伸直。"
+    good: "准备姿势很好：对手击球时髋部平均下沉 {value}。"
+    advice:
+      beginner: "对手每次击球前，都要屈膝、双脚分开、球拍举在身前。"
+      intermediate: "屈膝、重心放在前脚掌、球拍举在身前：从低姿势蹬地启动更快。"
+      advanced: "在对手击球的瞬间下沉（分腿垫步），而不是整回合都保持低姿势。"
+    exploit: "对 {player} 混合使用吊球和杀球：他双腿几乎伸直，启动更慢。"
+
+  stance_width:
+    title: "站立宽度（支撑面）"
+    tip: "对手击球时你双脚靠得太近（两脚踝平均间距 {value}）：支撑不稳。"
+    good: "宽而稳的支撑：对手击球时两脚踝间距 {value}。"
+    advice: "双脚保持与肩同宽或略宽，便于向两侧蹬地启动。"
+
+  split_step:
+    title: "分腿垫步"
+    tip: "检测到的分腿垫步很少：只占对手击球的 {value}。"
+    good: "分腿垫步很积极：占对手击球的 {value}。"
+    advice:
+      beginner: "对手每次击球前，都在原地轻轻跳一下。"
+      intermediate: "在对手击球前做一个小小的平衡跳，落地时顺势朝来球方向蹬出。"
+      advanced: "在对手击球的瞬间双脚分开落地，同时身体已转向最可能的回球方向。"
+
+  first_step:
+    title: "启动第一步"
+    tip: "面对快速来球，对手击球后你平均需要 {value} 才能迈出第一步（移动 30 厘米）。"
+    good: "启动很快：对手击球后平均 {value} 就迈出第一步。"
+    advice:
+      beginner: "盯着对手的球拍，而不是空中的球：你会更早启动。"
+      intermediate: "读懂对手的准备动作，让分腿垫步与对手击球同时发生，方向一明确就立即出发。"
+      advanced: "缩小需要照顾的范围：自己击球后，站在对手最快回球（直线）的一侧。"
+    exploit: "对 {player} 改变回球方向：他的第一步需要 {value}。"
+
+  racket_up:
+    title: "网前举拍"
+    tip: "在网前时，对手有 {low} 的击球你都是拍头低于胸口。"
+    good: "网前举拍很好：对手 {value} 的击球你都保持举拍。"
+    advice:
+      beginner: "在网前时把球拍举在身前，拍头高于网带。"
+      intermediate: "前场球员：拍头高于网带、放在脸前，以便提前拦截并向下扑压。"
+      advanced: "举拍并缩短握拍；用拍头跟随来球，封住平抽和斜线回球。"
+    exploit: "在网前对 {player} 打快速的平抽球：他 {low} 的击球拍头都偏低。"
+
+  base_recovery:
+    title: "回中"
+    tip: "对手击球时，你平均离中心位置 {value}。"
+    good: "回中很好：对手击球时平均距中心位置 {value}。"
+    advice:
+      beginner: "每次击球后都回到自己半场的中心。"
+      intermediate: "每次击球后，在对手触球之前回到自己半场的中心。"
+      advanced: "中心位置要动态调整：向你回球的一侧偏移（直线回球更快），挑球后更靠后，贴网放网后更靠前。"
+    exploit: "把球打到远离 {player} 的位置：你击球时他距中心位置 {value}。"
+
+  rotation_defence:
+    title: "转入防守"
+    tip: "挑球之后，在对手击球时你们只有 {value} 的时间是左右站位（{n} 次中有 {bad} 次没转过来）。"
+    good: "挑球之后，在对手击球时有 {value} 的时间保持左右站位。"
+    advice:
+      beginner: "挑球了？两人立刻各守半场，左右站位。"
+      intermediate: "己方一挑球，两人立刻各守一侧，距网 3.5–4.5 米，拍头放低在身前，准备反手。"
+      advanced: "向自己挑球的那一侧偏移：直线防守人守边线，另一人守中路和斜线。"
+    exploit: "对手一挑球就进攻：他们只有 {value} 的时间能站成左右防守。"
+
+  rotation_attack:
+    title: "转入进攻"
+    tip: "杀球或吊球之后，你们只有 {value} 的时间形成前后站位（{n} 次中有 {bad} 次没转过来）。"
+    good: "杀球或吊球之后，有 {value} 的时间形成前后站位。"
+    advice:
+      beginner: "搭档杀球了？马上跟进到网前并举起球拍。"
+      intermediate: "搭档进攻时，上压到短发球线中央并举拍，准备扑杀对手回球。"
+      advanced: "前场球员站在发球线后一步、略偏向杀球一侧，封住平抽回球；后场球员跟进。"
+    exploit: "对手进攻时挡短球到网前：他们几乎没人跟进网前（只有 {value}）。"
+
+  front_position:
+    title: "前场球员站位"
+    tip_close: "搭档进攻时，你距网 {value}：贴得太近，来不及封平抽球。"
+    tip_deep: "搭档进攻时，你距网 {value}：站得太远，扑不到对手回球。"
+    good: "前场站位很好：搭档进攻时距网 {value}。"
+    advice:
+      beginner: "前场球员：站在短发球线中央，举起球拍。"
+      intermediate: "站在短发球线后一步、偏向球所在的一侧：封住平抽并扑杀挡球。"
+      advanced: "根据进攻方式调整：杀球陡就靠前（对手多半挡短球），平抽就稍后（准备反抽）。"
+    exploit_close: "平抽直线反击：{player} 几乎贴在网前（{value}），根本来不及拦截。"
+    exploit_deep: "对手杀球时挡短球：{player} 一直停在距网 {value} 的地方。"
+
+  defence_depth:
+    title: "防守深度"
+    tip_close: "面对杀球，你距网 {value} 防守：站得太近，来不及反应。"
+    tip_deep: "面对杀球，你距网 {value} 防守：身前的吊球完全空虚。"
+    good: "防守深度合适：面对杀球时距网 {value}。"
+    advice_close:
+      beginner: "己方挑球后立刻后撤两步：退到自己半场中部。"
+      intermediate: "在距网 3.5–4.5 米处防守，球拍放在身前，准备反手。"
+      advanced: "只有当对手挑球很深或进攻者重心不稳时才上步，准备平抽反击。"
+    advice_deep:
+      beginner: "往前迈一步：站在半场中部也能兼顾吊球。"
+      intermediate: "在距网 3.5–4.5 米处防守，球拍放在身前，准备反手。"
+      advanced: "站在 4 米处，一旦判断出吊球就上步；只有面对重炮手时才退得更深。"
+    exploit_close: "杀向 {player} 的身体：他防守时距网只有 {value}。"
+    exploit_deep: "吊球到 {player} 身前：他防守时距网 {value}。"
+
+  partner_overlap:
+    title: "搭档间距"
+    tip: "搭档间距小于 1.5 米的时间占回合的 {value}：场地一侧空了。"
+    good: "间距很好：两人过近的时间只占 {value}。"
+    advice: "喊出“我来！”并始终保持在 2 米以上间距；中路的球由正手球员负责。"
+    exploit: "打到相反的空当：他们有 {value} 的时间间距小于 1.5 米。"
+
+  middle_gap:
+    title: "中路空当"
+    tip: "左右防守时，两人间距超过 4.2 米的时间占 {value}：中路敞开。"
+    advice:
+      beginner: "防守时向中间靠拢：每人距中线约 1.5 米。"
+      intermediate: "防守时每人保持距中线约 1.5 米：杀向中路的球最危险。"
+      advanced: "赛前就约定谁负责中路（正手球员），并随球所在的一侧靠拢。"
+    exploit: "杀中路：他们间距超过 4.2 米的时间占 {value}。"
+
+  loss_zone:
+    title: "覆盖薄弱的区域"
+    tip: "{value} 的失分来自落在{zone}的球（杀球除外）。"
+    advice_front:
+      beginner: "挑球后不要两人一起后退：重心保持在前，随时上步接吊球。"
+      intermediate: "防守时前脚随时准备出发；进攻时前场球员负责整个网前。"
+      advanced: "从对手的准备动作判断吊球，在网带上方完成击球。"
+    advice_mid: "喊出由谁接球：中场的球如果前场球员来不及拦截，就由后场球员负责。"
+    advice_rear:
+      beginner: "如果你上网，搭档就后退：后场始终要有人覆盖。"
+      intermediate: "进攻时只有一名球员在网前，另一人负责整个后场。"
+      advanced: "面对平挑球，后场球员向前迎球拦截，而不是继续后退。"
+    exploit: "打{zone}：在那里已经赢了 {value} 分（杀球除外）。"
+
+  loss_pattern:
+    title: "失分原因"
+    tip: "{value} 的失分属于：{cause}。"
+    advice_open_court:
+      beginner: "每次击球后向自己负责区域的中间回位，而不是站着看自己打的球。"
+      intermediate: "趁球在空中飞行时回位：挑球后左右站位，进攻时前后站位。"
+      advanced: "优先守住最快的回球线路（直线），把最远、风险最高的线路留给对手。"
+    advice_empty_front:
+      beginner: "当己方向下击球时，其中一人上到网前。"
+      intermediate: "杀球或吊球后，搭档上到短发球线；放网后，放网的人留在网前。"
+      advanced: "前场球员跟着球横向移动，站在发球线后一步，既封挡球也封平抽。"
+    advice_late_start:
+      beginner: "两拍之间保持移动：前脚掌小碎步，不要站着不动。"
+      intermediate: "对手击球时做分腿垫步，然后爆发性第一步冲向羽毛球。"
+      advanced: "读懂对手的准备动作，在对手击球前就把重心压向正确的方向。"
+    advice_out_long: "挑球和高远球瞄准底线内一米处：深度来自高度，而不是蛮力。"
+    advice_out_side: "边线留出 50 厘米余量，重心不稳或打斜线时留得更多。"
+    advice_net_low: "给自己留出过网余量：早一点击球，并把球向上带过网。"
+    causes:
+      lifted_return: "接发球挑高"
+      return_fault: "接发球失误"
+      attack_given_up: "高球选择回高远球而不是进攻"
+      short_lift: "挑球过短"
+      open_court: "球落在空当区域"
+      between: "球落在两人之间"
+      defence_close: "防守站位距网太近"
+      wrong_formation: "面对进攻没有左右站位"
+      empty_front: "网前无人"
+      high_net: "网前回球过高"
+      late_start: "启动偏晚"
+      unforced: "非受迫失误"
+      out_long: "击球过长出界"
+      out_side: "击球过宽出界"
+      net_low: "击球下网"
+
+
+

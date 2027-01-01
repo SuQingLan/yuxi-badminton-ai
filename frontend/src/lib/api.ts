@@ -11,7 +11,7 @@ export type Corner = 'TL' | 'TR' | 'BL' | 'BR'
 
 /** Mirror of backend hud.HudOptions (see lib/hud.ts for the defaults and presets). */
 export interface HudSettings {
-  lang: 'fr' | 'en'
+  lang: 'fr' | 'en' | 'zh'
   // style
   theme: HudTheme
   accent: string
@@ -312,8 +312,8 @@ export interface EventStats {
   >
 }
 
-/** Text in both UI languages (the coaching texts come from knowledge/coaching.yaml). */
-export type Text = Record<'fr' | 'en', string>
+/** Text in the UI languages (the coaching texts come from knowledge/coaching.yaml). */
+export type Text = Record<'fr' | 'en', string> & Partial<Record<'zh', string>>
 export type Confidence = 'high' | 'medium' | 'low'
 /** who an advice is written for; estimated per player from the measures */
 export type CoachLevel = 'beginner' | 'intermediate' | 'advanced'

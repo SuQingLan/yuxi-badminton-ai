@@ -90,31 +90,48 @@ FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Narrow Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
 ]
+# Fonts with Chinese glyphs (used when a text contains CJK characters).
+CJK_FONT_CANDIDATES = [
+    env_raw("CJK_FONT") or "",
+    "C:/Windows/Fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/simhei.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/System/Library/Fonts/PingFang.ttc",
+]
+
+
+def _has_cjk(text: str) -> bool:
+    return any(ord(c) >= 0x2E80 for c in text)
 
 
 # ---------------------------------------------------------------------- text
 class TextRenderer:
     def __init__(self) -> None:
         self.path = next((p for p in FONT_CANDIDATES if p and Path(p).exists()), None)
-        self.fonts: dict[tuple[int, str], ImageFont.FreeTypeFont] = {}
+        self.cjk_path = next((p for p in CJK_FONT_CANDIDATES if p and Path(p).exists()), self.path)
+        self.fonts: dict[tuple[int, str, str], ImageFont.FreeTypeFont] = {}
         self.cache: OrderedDict = OrderedDict()
 
-    def font(self, size: int, weight: str) -> ImageFont.ImageFont:
-        key = (size, weight)
+    def font(self, size: int, weight: str, cjk: bool = False) -> ImageFont.ImageFont:
+        path = self.cjk_path if cjk and self.cjk_path else self.path
+        key = (size, weight, path or "")
         if key not in self.fonts:
-            if self.path is None:
+            if path is None:
                 f = ImageFont.load_default(size=size)
             else:
-                f = ImageFont.truetype(self.path, size)
-                try:  # Bahnschrift is a variable font
-                    names = [n.decode() if isinstance(n, bytes) else n for n in f.get_variation_names()]
-                    want = {"bold": "Bold", "semi": "SemiBold", "regular": "Regular", "cond": "SemiBold Condensed"}[
-                        weight
-                    ]
-                    if want in names:
-                        f.set_variation_by_name(want)
-                except Exception:
-                    pass
+                f = ImageFont.truetype(path, size)
+                if not (cjk and path == self.cjk_path):
+                    try:  # Bahnschrift is a variable font
+                        names = [n.decode() if isinstance(n, bytes) else n for n in f.get_variation_names()]
+                        want = {"bold": "Bold", "semi": "SemiBold", "regular": "Regular", "cond": "SemiBold Condensed"}[
+                            weight
+                        ]
+                        if want in names:
+                            f.set_variation_by_name(want)
+                    except Exception:
+                        pass
             self.fonts[key] = f
         return self.fonts[key]
 
@@ -124,7 +141,7 @@ class TextRenderer:
         if hit is not None:
             self.cache.move_to_end(key)
             return hit
-        f = self.font(size, weight)
+        f = self.font(size, weight, _has_cjk(text))
         x0, y0, x1, y1 = f.getbbox(text)
         asc, desc = f.getmetrics()
         w = max(1, x1 - min(0, x0) + 2)

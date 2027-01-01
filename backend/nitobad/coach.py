@@ -48,7 +48,7 @@ from .events import Hit, Rally
 from .i18n import shot_label
 from .tactics import LEVELS, Tactics
 
-LANGS = ("fr", "en")
+LANGS = ("fr", "en", "zh")
 L_WRI, R_WRI = 9, 10
 LIFTS = {"lift", "clear"}  # lifted in the rally (serves are judged apart)
 DEFENCE_TRIGGER = LIFTS | {"serve_long"}
@@ -62,7 +62,14 @@ FRONT_NET_M = 2.2  # closer than this to the net: at the net, whatever the forma
 def load_knowledge() -> dict:
     """Read at every analysis, so edits of the YAML apply without a restart."""
     with open(KNOWLEDGE_DIR / "coaching.yaml", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        kb = yaml.safe_load(fh)
+    zh = KNOWLEDGE_DIR / "coaching.zh.yaml"
+    if zh.exists():
+        from .i18n import deep_merge
+
+        with open(zh, encoding="utf-8") as fh:
+            deep_merge(kb, yaml.safe_load(fh) or {})
+    return kb
 
 
 # ------------------------------------------------------------------ texts
@@ -79,7 +86,7 @@ class Num:
             return f"{round(self.v * 100)} %" if lang == "fr" else f"{round(self.v * 100)}%"
         if self.unit == "cm":
             if self.v < 0.05:  # within the measurement error
-                return "moins de 5 cm" if lang == "fr" else "less than 5 cm"
+                return {"fr": "moins de 5 cm", "zh": "不足 5 厘米"}.get(lang, "less than 5 cm")
             return f"{round(self.v * 100)} cm"
         s = f"{self.v:.{self.nd}f}"
         if lang == "fr":

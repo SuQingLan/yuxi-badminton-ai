@@ -245,7 +245,7 @@ def build(
     a.camera = cam
     kb = load_knowledge()
     hud_txt = {}
-    for lang in ("fr", "en"):
+    for lang in ("fr", "en", "zh"):
         head = kb["points"]["outcome"]["winner"]["hud"][lang].format(shot=shot_label("smash", lang), player=hitter.name)
         hud_txt[lang] = f"{head}  ·  {kb['points']['causes']['open_court']['hud'][lang]}"
     a.coach = {"points": [{"rally": 0, "hud": hud_txt}]}

@@ -12,13 +12,16 @@ const repo = (path: string) => `${REPO_URL}/blob/main/${path}`
     <div class="foot-inner">
       <div class="about">
         <div class="line">
-          <b>NitoMatch</b>
+          <b>羽析 YuXi</b>
           <a :href="repo('CHANGELOG.md')" target="_blank" rel="noopener" class="ver" :title="VERSION">{{
             VERSION_LABEL
           }}</a>
         </div>
         <p class="small muted">{{ t('footer.tagline') }}</p>
-        <p class="small muted">© {{ year }} NitoMatch · {{ t('landing.license') }} · {{ t('landing.credits') }}</p>
+        <p class="small muted">
+          © {{ year }} 羽析 YuXi · 基于 <a href="https://github.com/nitocode/nitomatch" target="_blank" rel="noopener">NitoMatch</a> ·
+          {{ t('landing.license') }} · {{ t('landing.credits') }}
+        </p>
       </div>
       <nav class="links small" :aria-label="t('footer.nav')">
         <RouterLink to="/demo">{{ t('nav.demo') }}</RouterLink>

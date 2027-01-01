@@ -179,7 +179,7 @@ const strokeTotal = (pid: number) =>
 
 // ------------------------------------------------------------- coaching
 const coach = computed(() => stats.value.coach ?? null)
-const tx = (o: Text | null | undefined) => (o ? (o[locale.value as 'fr' | 'en'] ?? o.en) : '')
+const tx = (o: Text | null | undefined) => (o ? (o[locale.value as 'fr' | 'en' | 'zh'] ?? o.en) : '')
 const teamName = (side: number) => stats.value.teams.find((tm) => tm.side === side)?.name ?? ''
 /** who an item is about: a player's name, or the pair */
 const who = (it: CoachItem) => (it.pid >= 0 ? (playerOf(it.pid)?.name ?? '') : t('coach.pair'))

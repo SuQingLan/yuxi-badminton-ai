@@ -1,228 +1,97 @@
 <div align="center">
 
-# NitoMatch
+# 羽析 YuXi
 
-**Open-source, local video analysis for racket sports, volleyball and football.**
-Film your match from a fixed spot: NitoMatch tracks the players and the shuttle or the ball,
-keeps score, measures speeds, explains points and renders a video-game style HUD —
-all on your own PC.
+**羽毛球 AI 视频分析 · 简体中文版（基于 NitoMatch）**
 
-[![CI](https://github.com/nitocode/nitomatch/actions/workflows/ci.yml/badge.svg)](https://github.com/nitocode/nitomatch/actions/workflows/ci.yml)
+给一段羽毛球视频，在本地分析球路、球速和击球动作，并生成中文教练建议、统计、3D 回放和中文 HUD 视频。
+
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![Based on NitoMatch](https://img.shields.io/badge/based%20on-NitoMatch%20a216411-2ea44f.svg)](https://github.com/nitocode/nitomatch)
+[![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-orange.svg)](#中文汉化内容)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)](docs/install.md)
 
-[Install](docs/install.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md)
+[快速开始](#快速开始) · [中文汉化内容](#中文汉化内容) · [汉化细节](LOCALIZATION.md) · [上游英文 README](README.upstream.md)
 
 </div>
 
-## What it does
+> **与上游的关系**：本项目是基于 [nitocode/nitomatch](https://github.com/nitocode/nitomatch) 的非官方简体中文汉化分支，基线为 2026-12-31 的 `main` 分支（提交 `a216411`）。按上游 [TRADEMARKS.md](TRADEMARKS.md) 对修改版的要求，本分支改用独立名称「羽析 YuXi」与独立图标，不代表上游官方；源代码继续遵循 **AGPL-3.0**，原项目版权、许可证及第三方声明均完整保留，详见 [LICENSE](LICENSE)、[TRADEMARKS.md](TRADEMARKS.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-Badminton:
+## 它能做什么
 
-- **Players**: pose of every player (17 keypoints, YOLO11-pose or RF-DETR), tracking on the court,
-  speed, distance, heatmaps, doubles formations, knee bend and footwork.
-- **Shuttle**: TrackNetV3 tracking, hits and rallies, 3D flights (gravity + drag) from a
-  single camera: speed off the racket, net clearance, landing in / out / net even when unseen.
-- **Score**: the whole match is decoded with the rules of the game (winner serves,
-  service courts, doubles rotation); you can give the final score or the score sheet,
-  and fix any rally by hand.
-- **Coaching**: why each point was won or lost, team priorities, per-player feedback with
-  links to the moments in the video, from an editable knowledge base (`knowledge/`).
-- **3D replay**: rebuild any point in 3D (players' positions and postures, shuttle path),
-  orbit the camera, switch to TV / side / top views, step frame by frame and save captures
-  for coaching notes.
-- **HUD video**: themes, colours, ~20 elements, club name and logo, live preview, templates.
-- **Real match videos**: a camera that moves a little is followed, the change of ends between
-  games is found, and who serves is also read from the way the players stand.
+羽析把一整段羽毛球视频变成可直接回看和复盘的分析结果，所有计算都在你自己的电脑上完成，视频不上传。
 
-Football (five- to eleven-a-side), from one or more fixed cameras, or one camera that follows play:
-
-- **Players**: found and followed on every camera, named once per match (on their pictures or on
-  the video), with or without bibs; distance, top speed, sprints, heat maps.
-- **The pitch from above**: each camera calibrated from a few marks of the pitch, lens distortion
-  corrected, several cameras fused into one position per player.
-- **Actions**: passes, shots, goals and assists, interceptions and saves, from the ball and the
-  players on the pitch; the score shown by a venue's camera is read; you can review every action.
-- **Results and report**: rankings, speed profile, pass map, player cards, the top view drawn
-  live on the video, and a report as a web page, a PDF, images or spreadsheet tables. For an
-  eleven-a-side match, see [docs/football.md](docs/football.md): it is newer and less measured
-  than five-a-side.
-
-Goalkeeper (five-a-side and futsal to the full-size goal), from one camera behind or in the goal:
-
-- **Every intervention**: dives, blocks, high balls, catches and distribution found in the video,
-  each replayed with the goalkeeper's skeleton; save or goal in one key when the ball was not seen.
-- **What a goalkeeper coach measures**: set position at the strike, reaction, time of the dive,
-  reach, recovery, saves by side, height and zone of the goal; with the goal marked on the
-  picture, the distance off the line and from the bisector of each shot.
-- **Advice from the figures**, from an editable knowledge base (`knowledge/goalkeeper/`).
-
-Volleyball (indoor six-a-side and beach), from one camera, a phone on a tripod or a broadcast:
-
-- **Every rally**: serve, reception, set, attack, block and dig found in the video, who won the
-  point and why; one click corrects a rally whose end was not seen, and everything follows.
-- **The match sheet**: points, aces and serve errors, reception, attack efficiency, kills,
-  blocks, digs, side-out and break-point, attack and setting by zone, runs, each player's line.
-- **Coach, highlights, 3D, video**: advice from an editable knowledge base
-  (`knowledge/volleyball/`), the longest rallies and the points that stand out, any rally
-  replayed in 3D with drawing tools, and a video with the score, the players, the ball and the
-  arrows of each rally drawn over the picture.
-
-Tennis (singles), from one camera behind a baseline:
-
-- **Every point**: the serve (first or second), each shot named (forehand, backhand, volley, smash,
-  lob, drop shot) with its speed, its bounce and its height over the net, and the score kept by
-  the rules (deuce or deciding point, tie-breaks, changes of ends); one click corrects a winner.
-- **Statistics, advice, plan, video**: first serves, points won behind each serve, winners and
-  errors, depth and direction, position; advice by level from an editable knowledge base
-  (`knowledge/tennis/`), each point replayed on a plan, and a video with the score and the shots.
-  First version: who won a point is often left to the owner's click (see docs/tennis.md).
-
-Padel (doubles), from one camera behind a back glass:
-
-- **Every point**: the serve, each shot with its family (volley, smash, lob...) and, when the video shows it,
-  the glass it came off, the score kept by the rules; one click corrects a winner or a shot.
-- **Statistics, advice, plan, video**: as for tennis, by pair. Beta: check the points (see docs/padel.md).
-
-Table tennis (singles), from one camera behind the table or on its side:
-
-- **Every point, stroke by stroke**: the serve, each stroke with its side, its kind and its speed, each
-  bounce with its place on the table, how the point ended, and the score kept by the rules; live
-  beside the video, and one click corrects a winner.
-- **The statistics coaches use**: points won on serve and on receive, the three phases (serve and third
-  ball, receive and fourth ball, rally), length of the rallies, where serves and rally balls land,
-  forehand and backhand; advice by level with a drill (`knowledge/table_tennis/`).
-- **Less to click**: the table is found by itself and you confirm it; a score board in the picture
-  is read to help tell who won each point; each stroke says whether the ball was lifted or cut.
-- **3D replay and video**: any rally in 3D with players who make the gestures, seen as on television
-  or from behind a player; a video with a HUD of your own, the ball's trail and the bounces; and the
-  condensed match, without the waiting between points. First version (see docs/table-tennis.md).
-
-All:
-
-- **Your data is yours**: every analysis exports as `match.json`, a documented format
-  ([docs/match-format.md](docs/match-format.md)), and travels to another computer as one file:
-  prepare a match here, analyse it on a faster machine, bring the results back.
-- **Private by design**: the analysis runs locally, on your graphics card (NVIDIA, AMD,
-  Intel Arc, Apple silicon) or on the CPU. Bilingual interface (French / English).
-- **Command line too**: `analyse.ps1` / `analyse.sh` analyse a video without the interface.
-
-The website (`/`) has a **demo** that runs the whole workflow on a synthetic match in the
-browser — no install, no real video.
-
-## Sports
-
-| Sport | Status |
+| 分析维度 | 能得到的输出 |
 |---|---|
-| Badminton (singles, doubles) | ✅ available |
-| Football (five- to eleven-a-side, 1 to N cameras) | ✅ available |
-| Goalkeeper (a part of football: one goalkeeper filmed in their goal) | ✅ available |
-| Volleyball (indoor and beach, one camera) | ✅ available, first version |
-| Tennis (singles, one camera) | ✅ available, first version |
-| Table tennis (singles, one camera) | ✅ available, first version |
-| Padel (doubles, one camera) | ✅ available, beta |
-| Squash | 🔜 planned |
+| **球路** | TrackNetV3 追踪羽毛球与每一拍；单机位重建 3D 飞行轨迹（含重力与空气阻力），给出出球速度、过网高度和落点（界内 / 界外 / 下网，被遮挡时也会推断）；按发球、回合、得分规则还原比分 |
+| **球速** | 每次击球的出球速度估算、球员移动速度、跑动距离、热区与双打站位 |
+| **击球动作** | 每位球员 17 个关键点姿态（YOLO11-pose 或 RF-DETR）、击球类型与球路方向、屈膝与步法，以及按单打 / 双打统计的击球分布 |
+| **复盘与教练** | 每一分得失原因、按水平分级的训练建议、战术方案；每个结论可跳转到视频对应时刻 |
+| **可视化** | 3D 回放（电视 / 边线 / 俯视视角，可逐帧、截图、录制）、可自定义的中文 HUD 视频（比分、球速、击球标签、回合横幅等） |
+| **导出** | HUD 成片、统计与教练报告；也可导出统一的 `match.json`，或把任务导入另一台电脑继续分析 |
 
-Every sport shares the app, the graphics card, the match format and the bundles; racket sports
-will also share pose, tracking, court calibration and the HUD, each with its own court model,
-ball tracker, flight physics, event rules, scoring rules and coaching knowledge. Football has an
-engine of its own (several cameras, eleven steps). See [docs/architecture.md](docs/architecture.md).
+> 单目视频的球速、过网高度与落点由视觉和物理模型估算，不是雷达实测数据；发球和「推断击球」通常没有有效球速。
 
-## Quick start
+## 中文汉化内容
 
-| | Windows (direct install, recommended) | Linux / macOS | Docker (Linux + NVIDIA/AMD GPU, or CPU) |
-|---|---|---|---|
-| Needs | Python 3.12, Node 20+, ffmpeg, Git | Python 3.12, Node 20+, ffmpeg, Git | Docker (+ NVIDIA Container Toolkit for NVIDIA, AMD driver for AMD) |
-| Install | `.\setup.ps1` | `./setup.sh` | `docker compose --profile nvidia up -d --build` |
-| Run | `.\start.ps1` → <http://localhost:5173> | `./start.sh` → <http://localhost:5173> | <http://localhost:8000> |
+- **界面**：网页右上角语言按钮选择 `中文`，选择会被记住；浏览器语言为中文时默认显示中文。覆盖网站公共界面、羽毛球首页、演示、设置向导、HUD 设计器、任务结果页（视频、回合与比分、统计、教练建议、3D 回放、导出）等 814 条文案。
+- **HUD 视频**：HUD 设计器语言可选「中文」；视频内嵌的回合、击球、比分、球种、得分原因等均有中文文案。
+- **HUD 中文字体**：检测到中文时自动切换到系统微软雅黑（`msyhbd.ttc`），其他语言仍用 Bahnschrift，不会出现方块字。
+- **教练与击球知识库**：`knowledge/coaching.zh.yaml`（289 条文案 + 21 条 HUD 提示）、`knowledge/shots.zh.yaml`（56 条击球 / 限定词文案 + 16 条 HUD 提示），运行时通过 `deep_merge` 与上游英文原文件合并；占位符与英文版逐条校验一致，原英文 / 法文 YAML 未改动。
+- **命令行**：`analyse.ps1` / `analyse.sh` 支持 `--lang zh`，一次产出中文 HUD 视频和中文教练报告。
+- **已验证流程**：使用 97 秒、1280×720 的羽毛球样例视频，在 RTX 3060 12GB 环境完成中文分析（3 回合、8 次击球），中文界面、HUD 视频、教练建议、统计与导出均实测通过。
+
+**尚未汉化**：安装文档页、法律声明页，以及足球 / 网球 / 乒乓球 / 排球 / 守门员项目的界面回退显示英文；HUD 视频的语言在渲染时固定，切换界面语言不会自动重绘旧视频。完整改动清单与技术细节见 [LOCALIZATION.md](LOCALIZATION.md)。
+
+## 快速开始
+
+环境要求：Python 3.12、Node.js 20+、ffmpeg、Git；推荐 16GB 内存，有 NVIDIA / AMD / Intel Arc / Apple Silicon 显卡会明显更快。首次安装需要联网下载依赖与模型权重（约 5GB 磁盘），详见上游 [安装文档](docs/install.md)（英文）。
+
+### Windows（推荐）
 
 ```powershell
-git clone https://github.com/nitocode/nitomatch.git nitomatch
-cd nitomatch
+git clone https://github.com/SuQingLan/yuxi-badminton-ai.git
+cd yuxi-badminton-ai
 .\setup.ps1
 .\start.ps1
 ```
 
-The installer picks the PyTorch build of your graphics card. Without the interface:
-`.\analyse.ps1 C:\videos\match.mp4` asks a few questions, lets you click the court corners
-and writes the HUD video and the statistics next to the video.
+### Linux / macOS
 
-Videos and analyses go to `data/` in the project; choose another folder or disk on the **Storage**
-page of the app, or with `.\setup.ps1 -DataDir E:\NitoMatch`.
-
-Full guide, graphics cards, command line and troubleshooting: [docs/install.md](docs/install.md).
-
-## No graphics card?
-
-[app.nitomatch.com](https://app.nitomatch.com) is a hosted service built on this engine, in beta:
-you send the video from your browser and the analysis runs on a server. It offers part of the
-sports above, and it is paid (credits). The app in this repository stays free and complete.
-
-## How it works
-
-The badminton pipeline, the first one written; the other engines are described in their notes
-below.
-
-```
-video ─► court calibration (4 corners → homography → 3D camera from the net height)
-      ─► players: pose (YOLO11 or RF-DETR) ─► tracking (N players per side) ─► movement stats
-      ─► shuttle: TrackNetV3 + InpaintNet ─► hits, rallies ─► 3D flights (gravity + drag)
-      ─► events: shot types, landings ─► score decoder (rules of the game, dynamic programming)
-      ─► coaching (rules in knowledge/*.yaml) ─► HUD video (ffmpeg) + stats JSON
-      ─► 3D replay: keypoints lifted on the plane facing the camera, shuttle from the 3D flights (three.js)
+```bash
+git clone https://github.com/SuQingLan/yuxi-badminton-ai.git
+cd yuxi-badminton-ai
+./setup.sh
+./start.sh
 ```
 
-```
-backend/nitobad/                    badminton engine + FastAPI app (will become nitomatch/{core,sports/badminton})
-backend/nitomatch/sports/football/  football engine, its application and its routes
-backend/nitomatch/sports/football/goalkeeper/  the goalkeeper's analysis, a part of football
-backend/nitomatch/sports/volleyball/  volleyball engine, its application and its routes
-backend/nitomatch/sports/tennis/      tennis engine, its jobs and its routes
-backend/nitomatch/sports/padel/       what padel changes of the tennis engine
-backend/nitomatch/sports/table_tennis/  table tennis engine, its jobs and its routes
-backend/nitomatch/exchange.py       match bundles, shared by every sport
-backend/tests/                      tests that run without models or GPU
-frontend/                           Vue 3 + Vite + vue-i18n: website (landing, demo, docs) and the analysis app
-frontend/src/football/              the football screens
-frontend/src/goalkeeper/            the goalkeeper screens
-frontend/src/volleyball/            the volleyball screens
-frontend/src/tennis/                the tennis and padel screens
-frontend/src/table-tennis/          the table tennis screens
-knowledge/                          knowledge bases (badminton, goalkeeper, volleyball, tennis, table tennis): what to recognise, thresholds and texts
-schema/                             JSON schemas of the match format, one per sport
-scripts/                            PyTorch and model download, commit message check
-docs/                               install guide, architecture, engine notes, match format, development guidelines
+启动后打开 <http://localhost:5173>。首次进入如果显示英文，点击右上角语言按钮切换到「中文」；随后选择「羽毛球」→ 上传视频 → 按提示依次点击球场四角完成机位标定 → 确认球员 → 选择 HUD → 开始分析。
+
+没有专业相机时，建议使用**固定机位、全场四条边线都入镜、1080p / 60fps** 的视频，分析效果会明显好于手持拍摄或裁切过的画面。
+
+### 命令行分析
+
+```powershell
+# Windows
+.\analyse.ps1 C:\videos\match.mp4 --lang zh --library
 ```
 
-Engine details: [docs/badminton.md](docs/badminton.md), [docs/football.md](docs/football.md),
-[docs/goalkeeper.md](docs/goalkeeper.md), [docs/volleyball.md](docs/volleyball.md),
-[docs/tennis.md](docs/tennis.md), [docs/padel.md](docs/padel.md),
-[docs/table-tennis.md](docs/table-tennis.md).
+```bash
+# Linux / macOS
+./analyse.sh ~/videos/match.mp4 --lang zh --library
+```
 
-## Contributing
+`--library` 会把结果放进数据目录；去掉则写在视频旁的 `<视频名>-nitomatch` 文件夹。加 `--help` 可查看机位角点、初始时间、单双打模式等全部参数。
 
-Pull requests are welcome: bug fixes, new languages, better coaching rules, test videos
-with score sheets, and help with new sports. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[code guidelines](docs/development.md) first. Where the project is going: [ROADMAP.md](ROADMAP.md). Security issues: see
-[SECURITY.md](SECURITY.md).
+## 数据与隐私
 
-## License
+- 视频、关键帧和分析结果都保存在本机 `data/` 目录（可用 `NITOMATCH_DATA_DIR` 或 `.\setup.ps1 -DataDir <目录>` 改到其他磁盘）。
+- 只有安装与首次分析下载模型时需要联网；分析过程不上传视频。
+- 模型权重不随仓库分发，由安装脚本下载，体积较大，因此本仓库只包含源代码、知识库和前端资源。
 
-NitoMatch is released under the [GNU AGPL-3.0](LICENSE). It builds on
-[Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (AGPL-3.0), so the whole
-stays AGPL: you may use, modify and share it, including as a hosted service, as long as
-you publish your changes under the same licence. The detectors can also be
-[RF-DETR](https://github.com/roboflow/rf-detr) (Apache-2.0): installed with
-`--detector=rfdetr`, Ultralytics is then neither installed nor loaded
-([docs/install.md](docs/install.md)); NitoMatch itself stays AGPL-3.0. Third-party components and their licences:
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## 许可证与致谢
 
-The name "NitoMatch" and its logo are not covered by the code licence: forks keep the
-code, change the name ([TRADEMARKS.md](TRADEMARKS.md)).
-
-## Credits
-
-- Shuttle tracking: TrackNetV3 — Chen et al., *TrackNetV3: Enhancing ShuttleCock Tracking
-  with Augmentations and Trajectory Rectification* (2023), MIT licence.
-- Monocular 3D trajectories inspired by MonoTrack — Liu & Wang (CVPR Workshops 2022).
-- Pose and detection: Ultralytics YOLO11, or RF-DETR (Roboflow, Apache-2.0).
-- Football engine: born as NitoFoot, by the same author.
+- 本项目与上游 NitoMatch 均采用 **AGPL-3.0**；人体姿态模型 Ultralytics YOLO 同样为 AGPL-3.0。个人本地使用没有问题；对外提供服务或分发修改版前请确认 AGPL 义务。
+- 原项目：**NitoMatch** — <https://github.com/nitocode/nitomatch>，Copyright © NitoMatch contributors。
+- 本分支仅新增简体中文语言包、中文知识库覆盖层、HUD 中文字体回退、独立品牌名称与图标，以及本说明文档；其余功能与设计均归功于上游作者与贡献者。
+- 完整历史、各运动项目说明、架构与贡献指南请阅读 [README.upstream.md](README.upstream.md) 及 `docs/` 目录。

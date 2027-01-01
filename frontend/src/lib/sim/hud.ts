@@ -75,6 +75,31 @@ const STR = {
     smash_radar: 'SMASH RADAR',
     record: 'RECORD',
   },
+  zh: {
+    rally_time: '回合时间',
+    rally: '回合',
+    shots: '击球',
+    shuttle: '羽毛球',
+    score: '比分',
+    energy: '体力',
+    move: '移动',
+    court_map: '球场地图',
+    positions: '站位',
+    front_back: '前后站位',
+    side_by_side: '左右站位',
+    lock_on: '已锁定',
+    searching: '搜索中',
+    point: '得分',
+    winner: '制胜分',
+    out: '失误 · 出界',
+    net: '失误 · 下网',
+    in: '界内',
+    out_short: '出界',
+    net_short: '下网',
+    predicted: '落点推算',
+    smash_radar: '杀球雷达',
+    record: '录制',
+  },
 }
 /** how long the smash radar shows a speed (s), as backend hud.SMASH_RADAR_S */
 const RADAR_S = 2
@@ -94,24 +119,37 @@ export const KIND: Record<ShotType, ShotKind> = {
 }
 export type ShotKind = 'serve_short' | 'serve_long' | 'drop' | 'lift' | 'smash' | 'drive'
 /** HUD labels of the strokes shown (as knowledge/shots.yaml) */
-export const SHOT_LABEL: Record<ShotType, { fr: string; en: string }> = {
-  serve_short: { fr: 'SERVICE COURT', en: 'SHORT SERVE' },
-  serve_long: { fr: 'SERVICE LONG', en: 'LONG SERVE' },
-  clear: { fr: 'DÉGAGEMENT', en: 'CLEAR' },
-  drop: { fr: 'AMORTI', en: 'DROP' },
-  smash: { fr: 'SMASH', en: 'SMASH' },
-  drive: { fr: 'DRIVE', en: 'DRIVE' },
-  push: { fr: 'POUSSETTE', en: 'PUSH' },
-  lift: { fr: 'LOB', en: 'LIFT' },
-  net_shot: { fr: 'FILET', en: 'NET SHOT' },
-  net_kill: { fr: 'KILL', en: 'NET KILL' },
-  block: { fr: 'BLOC', en: 'BLOCK' },
+export const SHOT_LABEL: Record<ShotType, { fr: string; en: string; zh: string }> = {
+  serve_short: { fr: 'SERVICE COURT', en: 'SHORT SERVE', zh: '短发球' },
+  serve_long: { fr: 'SERVICE LONG', en: 'LONG SERVE', zh: '长发球' },
+  clear: { fr: 'DÉGAGEMENT', en: 'CLEAR', zh: '高远球' },
+  drop: { fr: 'AMORTI', en: 'DROP', zh: '吊球' },
+  smash: { fr: 'SMASH', en: 'SMASH', zh: '杀球' },
+  drive: { fr: 'DRIVE', en: 'DRIVE', zh: '平抽' },
+  push: { fr: 'POUSSETTE', en: 'PUSH', zh: '推球' },
+  lift: { fr: 'LOB', en: 'LIFT', zh: '挑球' },
+  net_shot: { fr: 'FILET', en: 'NET SHOT', zh: '放网' },
+  net_kill: { fr: 'KILL', en: 'NET KILL', zh: '扑杀' },
+  block: { fr: 'BLOC', en: 'BLOCK', zh: '挡球' },
 }
-export const shotLabel = (t: ShotType, lang: 'fr' | 'en') => SHOT_LABEL[t][lang]
+export const shotLabel = (t: ShotType, lang: 'fr' | 'en' | 'zh') => SHOT_LABEL[t][lang]
 
 /** why the point was won, as the coaching engine would put it (fictive here) */
-export function reasonOf(r: Rally, lang: 'fr' | 'en'): string {
+export function reasonOf(r: Rally, lang: 'fr' | 'en' | 'zh'): string {
   const last = r.shots[r.shots.length - 1]
+  if (lang === 'zh') {
+    if (r.ending === 'out') return '直接失误：羽毛球出界'
+    if (r.ending === 'net') return '失误：羽毛球下网'
+    switch (last.type) {
+      case 'smash': return '杀球得分：防守站位太靠后'
+      case 'drop': return '吊球得分：网前无人'
+      case 'net_kill': return '网前扑杀：回球过高'
+      case 'drive': return '平抽得分：空当无人补位'
+      case 'clear':
+      case 'lift': return '后场球得分：启动太晚'
+      default: return '制胜分：防守球员距离超过 1.2 米'
+    }
+  }
   const fr = lang === 'fr'
   if (r.ending === 'out') return fr ? 'Faute directe : volant dehors' : 'Unforced error: shuttle out'
   if (r.ending === 'net') return fr ? 'Faute : volant dans le filet' : 'Error: shuttle into the net'

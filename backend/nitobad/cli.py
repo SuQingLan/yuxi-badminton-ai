@@ -263,7 +263,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--corners", type=parse_corners, help="court corners; asked (in a window) when missing")
     ap.add_argument("--names", type=parse_names, help="player names, comma separated: side A then side B")
     ap.add_argument("--teams", type=parse_names, help="the two team names, comma separated")
-    ap.add_argument("--lang", choices=["en", "fr"], help="language of the HUD and of the coaching")
+    ap.add_argument("--lang", choices=["en", "fr", "zh"], help="language of the HUD and of the coaching")
     ap.add_argument("--init-time", type=float, help="a moment (s) when every player is on court and visible")
     ap.add_argument("--start", type=float, help="analyse from this time (s)")
     ap.add_argument("--end", type=float, help="analyse up to this time (s)")
@@ -326,7 +326,7 @@ def collect(args: argparse.Namespace, console: Console) -> tuple[Path, Path, dic
             f"Names of the {players} players, side A then side B, comma separated (Enter to skip)", "", parse_names
         )
     )
-    lang = args.lang or console.choose("Language of the HUD and of the coaching", ["en", "fr"], "en")
+    lang = args.lang or console.choose("Language of the HUD and of the coaching", ["en", "fr", "zh"], "en")
 
     trim = None
     if args.start is not None or args.end is not None:

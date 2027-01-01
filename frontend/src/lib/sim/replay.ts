@@ -61,7 +61,7 @@ export function simReplay(
       landing_t: r.end,
       score_before: r.scoreBefore,
       score_after: r.scoreAfter,
-      headline: { fr: reasonOf(r, 'fr'), en: reasonOf(r, 'en') },
+      headline: { fr: reasonOf(r, 'fr'), en: reasonOf(r, 'en'), zh: reasonOf(r, 'zh') },
     }))
   const hits = m.rallies.flatMap((r) =>
     r.shots

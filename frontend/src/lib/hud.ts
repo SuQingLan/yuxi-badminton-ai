@@ -1,7 +1,7 @@
 import type { HudSettings, Mode } from './api'
 
 /** Same defaults as backend hud.HudOptions. */
-export function defaultHud(lang: 'fr' | 'en' = 'fr'): HudSettings {
+export function defaultHud(lang: 'fr' | 'en' | 'zh' = 'fr'): HudSettings {
   return {
     lang,
     theme: 'esport',
@@ -48,7 +48,7 @@ export function defaultHud(lang: 'fr' | 'en' = 'fr'): HudSettings {
 }
 
 /** Fills the fields missing from a HUD saved by an older version. */
-export function withDefaults(h: Partial<HudSettings> | null | undefined, lang: 'fr' | 'en' = 'fr'): HudSettings {
+export function withDefaults(h: Partial<HudSettings> | null | undefined, lang: 'fr' | 'en' | 'zh' = 'fr'): HudSettings {
   const d = defaultHud(lang)
   const out = { ...d, ...(h ?? {}) } as HudSettings
   if (!Array.isArray(out.team_colors) || out.team_colors.length !== 2) out.team_colors = d.team_colors

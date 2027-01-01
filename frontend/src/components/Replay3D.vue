@@ -78,7 +78,7 @@ const teamColor = (side: number) => props.scene.players.find((p) => p.side === s
 const headline = computed(() => {
   const r = rally.value
   if (!r?.headline || videoTime.value < (r.landing_t ?? r.end_t)) return ''
-  return r.headline[locale.value as 'fr' | 'en'] ?? r.headline.en
+  return r.headline[locale.value as 'fr' | 'en' | 'zh'] ?? r.headline.en
 })
 const ticks = computed(() =>
   props.scene.hits

@@ -250,7 +250,7 @@ function simCoach(m: Match, rallies: RallyInfo[], names: string[], teams: [strin
       outcome: winner ? 'winner' : 'unforced_error',
       decider: last.hitter,
       confidence: winner ? 'high' : 'medium',
-      headline: { fr: reasonOf(r, 'fr'), en: reasonOf(r, 'en') },
+      headline: { fr: reasonOf(r, 'fr'), en: reasonOf(r, 'en'), zh: reasonOf(r, 'zh') },
       causes:
         winner && r.shots.length > 1
           ? [

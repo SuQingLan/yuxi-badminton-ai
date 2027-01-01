@@ -121,6 +121,9 @@ const pct = (v: number) => `${Math.round(v * 100)} %`
           <button :class="{ on: hud.lang === 'en' }" :aria-pressed="hud.lang === 'en'" @click="hud.lang = 'en'">
             English
           </button>
+          <button :class="{ on: hud.lang === 'zh' }" :aria-pressed="hud.lang === 'zh'" @click="hud.lang = 'zh'">
+            中文
+          </button>
         </div>
       </div>
       <p class="small muted">{{ t('setup.hudLangHint') }}</p>

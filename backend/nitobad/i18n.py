@@ -95,6 +95,49 @@ HUD_STRINGS = {
         "out_short": "OUT",
         "net_short": "NET",
     },
+    "zh": {
+        "time": "时间",
+        "mode": "模式",
+        "singles": "单打",
+        "doubles": "双打",
+        "peak": "最高速度",
+        "court_map": "球场地图",
+        "positions": "站位",
+        "energy": "体力",
+        "move": "移动",
+        "speed_unit": "km/h",
+        "dist_unit": "米",
+        "front_back": "前后站位",
+        "side_by_side": "左右站位",
+        "transition": "轮转过渡",
+        "attack": "进攻",
+        "defense": "防守",
+        "team_a": "A 队",
+        "team_b": "B 队",
+        "player": "球员",
+        "sprint": "冲刺",
+        "lost": "搜索中…",
+        "rally_time": "回合时间",
+        "rally": "回合",
+        "shots": "击球",
+        "shot": "击球",
+        "shuttle": "羽毛球",
+        "smash_radar": "杀球雷达",
+        "record": "录制",
+        "score": "比分",
+        "lock_on": "已锁定",
+        "searching": "搜索中",
+        "point": "得分",
+        "winner": "制胜分",
+        "out": "失误 · 出界",
+        "net": "失误 · 下网",
+        "undetermined": "得分（推算）",
+        "serve": "得分 · 下一球发球",
+        "missed": "得分",
+        "in": "界内",
+        "out_short": "出界",
+        "net_short": "下网",
+    },
 }
 
 
@@ -102,10 +145,33 @@ def strings(lang: str) -> dict[str, str]:
     return HUD_STRINGS.get(lang, HUD_STRINGS["en"])
 
 
+def deep_merge(base: dict, over: dict) -> dict:
+    """Merge a translation overlay into a knowledge tree, in place.
+
+    A plain string in the overlay replaces a leaf of the same shape; when the
+    original leaf is a language node ({fr, en}), the string is added as its "zh"
+    entry instead, so the other languages are kept.
+    """
+    for key, val in over.items():
+        cur = base.get(key)
+        if isinstance(val, dict) and isinstance(cur, dict):
+            deep_merge(cur, val)
+        elif isinstance(val, str) and isinstance(cur, dict) and ("en" in cur or "fr" in cur):
+            cur["zh"] = val
+        else:
+            base[key] = val
+    return base
+
+
 @functools.lru_cache(maxsize=1)
 def _knowledge() -> dict:
     with open(KNOWLEDGE_DIR / "shots.yaml", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        kb = yaml.safe_load(fh)
+    zh = KNOWLEDGE_DIR / "shots.zh.yaml"
+    if zh.exists():
+        with open(zh, encoding="utf-8") as fh:
+            deep_merge(kb, yaml.safe_load(fh) or {})
+    return kb
 
 
 def _shots() -> dict:
